@@ -1,0 +1,114 @@
+# Ficha de fatos do prédio. É a referência para conferir os PDFs e as perguntas.
+# "trecho" é cópia literal do que deve aparecer no PDF; "valor" precisa estar dentro dele.
+# Pessoas, empresas, cidade e números de identificação são inventados.
+
+versao: "1"
+data_referencia: 2026-12-27
+
+predio:
+  codigo: acacias
+  nome: Condomínio Villa das Acácias
+  endereco: Estrada das Acácias, km 3, Santa Clara do Vale/SP
+  unidades: 40
+  sindico: Evandro Queiroga
+  gerente: Rafael Teixeira
+
+# Quem pode ler cada documento segue a tabela da seção 3 do plano.
+documentos:
+  - {id: acacias-convencao, tipo: convencao, data: 2010-10-19, titulo: "Convenção de Condomínio", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: acacias-regimento, tipo: regimento, data: 2010-12-07, titulo: "Regimento Interno", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: acacias-ata-2025-08-12, tipo: ata, data: 2025-08-12, titulo: "Ata: aluguel por temporada", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: acacias-ata-2026-03-19, tipo: ata, data: 2026-03-19, titulo: "Ata: contas, taxa e eleição", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: acacias-ata-2026-09-22, tipo: ata, data: 2026-09-22, titulo: "Ata: velocidade, cercas, energia solar e tênis", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: acacias-contrato-seguranca, tipo: contrato, data: 2025-09-15, titulo: "Contrato de ronda e monitoramento", perfis: [gerente, financeiro, sindico, diretoria]}
+  - {id: acacias-contrato-jardinagem, tipo: contrato, data: 2024-04-01, titulo: "Contrato de jardinagem", perfis: [gerente, financeiro, sindico, diretoria]}
+  - {id: acacias-aditivo-jardinagem-1, tipo: aditivo, data: 2026-04-01, titulo: "Primeiro aditivo ao contrato de jardinagem", perfis: [gerente, financeiro, sindico, diretoria]}
+  - {id: acacias-apolice-2026, tipo: apolice, data: 2026-07-01, titulo: "Apólice de seguro das áreas comuns", perfis: [gerente, sindico, diretoria]}
+  - {id: acacias-comunicado-2026-12-01, tipo: comunicado, data: 2026-12-01, titulo: "Comunicado: verão no clube", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+
+fatos:
+  - {id: vencimento_cota, valor: "dia 8", documento: acacias-convencao, trecho: "vence no dia 8 de cada mês"}
+  - {id: multa_atraso, valor: "2%", documento: acacias-convencao, trecho: "multa de 2%, juros de 1% ao mês"}
+  - {id: fundo_reserva, valor: "7%", documento: acacias-convencao, trecho: "o fundo de reserva, de 7%"}
+  - {id: multa_infracao, valor: "30%", documento: acacias-convencao, trecho: "multa de 30% da taxa ordinária"}
+  - {id: quorum_convencao, valor: "27 casas", documento: acacias-convencao, trecho: "dois terços dos proprietários, o que corresponde a 27 casas"}
+  - {id: temporada_minimo, valor: "30 dias", documento: acacias-ata-2025-08-12, trecho: "por período inferior a 30 dias"}
+  - {id: velocidade_antiga, valor: "30 km/h", documento: acacias-regimento, trecho: "A velocidade máxima nas ruas internas é de 30 km/h", situacao: substituido}
+  - {id: velocidade, valor: "20 km/h", documento: acacias-ata-2026-09-22, trecho: "a velocidade máxima nas ruas internas passa a ser de 20 km/h"}
+  - {id: cerca, valor: "1,80 metro", documento: acacias-regimento, trecho: "podem ter até 1,80 metro de altura"}
+  - {id: piscina_horario, valor: "das 8h às 19h", documento: acacias-regimento, trecho: "de quarta-feira a segunda-feira, das 8h às 19h"}
+  - {id: piscina_comunicado, valor: "das 8h às 21h", documento: acacias-comunicado-2026-12-01, trecho: "a piscina ficará aberta das 8h às 21h", situacao: em conflito com o Regimento}
+  - {id: salao_taxa, valor: "R$ 300,00", documento: acacias-regimento, trecho: "taxa de R$ 300,00"}
+  - {id: taxa_ordinaria, valor: "R$ 1.200,00", documento: acacias-ata-2026-03-19, trecho: "A taxa ordinária será de R$ 1.200,00 por casa"}
+  - {id: boleto_2026, valor: "R$ 1.284,00", documento: acacias-ata-2026-03-19, trecho: "o valor do boleto será de R$ 1.284,00"}
+  - {id: seguranca_preco, valor: "R$ 11.700,00", documento: acacias-contrato-seguranca, trecho: "O valor mensal é de R$ 11.700,00"}
+  - {id: jardinagem_preco_antigo, valor: "R$ 5.400,00", documento: acacias-contrato-jardinagem, trecho: "O preço é de R$ 5.400,00 por mês", situacao: substituido}
+  - {id: jardinagem_preco, valor: "R$ 6.900,00", documento: acacias-aditivo-jardinagem-1, trecho: "O preço mensal passa a ser de R$ 6.900,00"}
+  - {id: muro_participacao, valor: "4.000,00", documento: acacias-apolice-2026, trecho: "Muro externo, desabamento 180.000,00 20% mín. 4.000,00"}
+
+# Tipos da seção 6.3 do plano. Confirmadas em 27/12/2026 na revisão humana.
+alteracoes:
+  - id: acacias-alt-1
+    tipo: inclui
+    alterado: {documento: acacias-convencao, artigo: "5º-A", trecho: null}
+    por: {documento: acacias-ata-2025-08-12, trecho: "É proibido alugar ou ceder a casa, mediante pagamento, por período inferior a 30 dias"}
+    aprovada_em: 2025-08-12
+    inicio: 2025-09-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: acacias-alt-2
+    tipo: substitui
+    alterado: {documento: acacias-regimento, artigo: "1º", trecho: "A velocidade máxima nas ruas internas é de 30 km/h"}
+    por: {documento: acacias-ata-2026-09-22, trecho: "a velocidade máxima nas ruas internas passa a ser de 20 km/h"}
+    aprovada_em: 2026-09-22
+    inicio: 2026-10-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: acacias-alt-3
+    tipo: inclui
+    alterado: {documento: acacias-regimento, artigo: "12-A", trecho: null}
+    por: {documento: acacias-ata-2026-09-22, trecho: "É permitida a instalação de painéis solares no telhado das casas"}
+    aprovada_em: 2026-09-22
+    inicio: 2026-10-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: acacias-alt-4
+    tipo: suspende
+    alterado: {documento: acacias-regimento, artigo: "19", trecho: "A quadra de tênis é usada das 7h às 22h"}
+    por: {documento: acacias-ata-2026-09-22, trecho: "Fica suspenso o uso da quadra de tênis"}
+    aprovada_em: 2026-09-22
+    inicio: 2026-11-16
+    fim: 2027-03-31
+    confirmada_por: responsável pelo projeto
+  - id: acacias-alt-5
+    tipo: substitui
+    alterado: {documento: acacias-contrato-jardinagem, artigo: "Cláusula 2", trecho: "O preço é de R$ 5.400,00 por mês"}
+    por: {documento: acacias-aditivo-jardinagem-1, trecho: "O preço mensal passa a ser de R$ 6.900,00"}
+    aprovada_em: 2026-04-01
+    inicio: 2026-04-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: acacias-alt-6
+    tipo: substitui
+    alterado: {documento: acacias-contrato-jardinagem, artigo: "Cláusula 1", trecho: "duas vezes por semana, às segundas e quintas-feiras"}
+    por: {documento: acacias-aditivo-jardinagem-1, trecho: "três vezes por semana, às segundas, quartas e sextas-feiras"}
+    aprovada_em: 2026-04-01
+    inicio: 2026-04-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+
+# Parecem mudar uma regra, mas não mudam.
+nao_alteram:
+  - {documento: acacias-ata-2026-09-22, trecho: "A proposta recebeu 12 votos favoráveis e 19 contrários e foi rejeitada", motivo: "Cercas de 2,50 metros não foram aprovadas"}
+  - {documento: acacias-comunicado-2026-12-01, trecho: "a piscina ficará aberta das 8h às 21h", motivo: "Nenhuma ata aprova o horário de verão; o sistema mostra os dois textos"}
+
+ausentes: [academia, elevador]
+
+tabelas:
+  - {documento: acacias-ata-2026-03-19, caso: com bordas}
+  - {documento: acacias-contrato-seguranca, caso: sem bordas e com texto quebrado}
+  - {documento: acacias-apolice-2026, caso: sem bordas e com colunas próximas}
+
+# Números que a resposta calcula e que não aparecem escritos nos documentos.
+calculados:
+  - {pergunta: acacias-09, valor: "360,00", conta: "30% de R$ 1.200,00"}

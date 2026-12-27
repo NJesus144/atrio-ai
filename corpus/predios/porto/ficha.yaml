@@ -1,0 +1,118 @@
+# Ficha de fatos do prédio. É a referência para conferir os PDFs e as perguntas.
+# "trecho" é cópia literal do que deve aparecer no PDF; "valor" precisa estar dentro dele.
+# Pessoas, empresas, cidade e números de identificação são inventados.
+
+versao: "1"
+data_referencia: 2026-12-27
+
+predio:
+  codigo: porto
+  nome: Condomínio Edifício Porto Sereno
+  endereco: Rua do Cais Velho, 300, Centro, Santa Clara do Vale/SP
+  unidades: 66
+  sindico: Yara Monteiro
+  gerente: Rafael Teixeira
+
+# Quem pode ler cada documento segue a tabela da seção 3 do plano.
+documentos:
+  - {id: porto-convencao, tipo: convencao, data: 2016-03-15, titulo: "Convenção de Condomínio", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: porto-regimento, tipo: regimento, data: 2016-05-17, titulo: "Regimento Interno", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: porto-ata-2025-11-11, tipo: ata, data: 2025-11-11, titulo: "Ata: lojas e sala de trabalho", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: porto-ata-2026-03-12, tipo: ata, data: 2026-03-12, titulo: "Ata: contas, orçamento e eleição", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: porto-ata-2026-08-25, tipo: ata, data: 2026-08-25, titulo: "Ata: entregadores e doca", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: porto-ata-2026-10-06, tipo: ata_restrita, data: 2026-10-06, titulo: "Ata restrita: conflito com loja", perfis: [gerente, sindico, diretoria]}
+  - {id: porto-contrato-antena, tipo: contrato, data: 2023-09-04, titulo: "Contrato de locação de espaço para antena", perfis: [gerente, financeiro, sindico, diretoria]}
+  - {id: porto-aditivo-antena-1, tipo: aditivo, data: 2025-09-01, titulo: "Primeiro aditivo ao contrato da antena", perfis: [gerente, financeiro, sindico, diretoria]}
+  - {id: porto-laudo-fachada-2026, tipo: laudo, data: 2026-07-20, titulo: "Laudo de vistoria da fachada", perfis: [gerente, sindico, diretoria]}
+  - {id: porto-comunicado-2026-11-24, tipo: comunicado, data: 2026-11-24, titulo: "Comunicado: horário das festas", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+
+fatos:
+  - {id: vencimento_cota, valor: "dia 12", documento: porto-convencao, trecho: "As cotas vencem no dia 12 de cada mês"}
+  - {id: multa_atraso, valor: "2%", documento: porto-convencao, trecho: "multa de 2% e juros de 1% ao mês"}
+  - {id: fundo_reserva, valor: "5%", documento: porto-convencao, trecho: "O fundo de reserva equivale a 5% da cota ordinária"}
+  - {id: multa_infracao, valor: "40%", documento: porto-convencao, trecho: "multa correspondente a 40% da própria cota ordinária"}
+  - {id: quorum_convencao, valor: "44 votos", documento: porto-convencao, trecho: "dois terços das unidades, ou 44 votos"}
+  - {id: lojas_elevador, valor: "elevadores", documento: porto-convencao, trecho: "As lojas não participam dos gastos com elevadores"}
+  - {id: lojas_horario_antigo, valor: "das 8h às 20h", documento: porto-regimento, trecho: "de segunda-feira a sábado, das 8h às 20h", situacao: "substituido às sextas-feiras e aos sábados"}
+  - {id: lojas_sexta_sabado, valor: "das 8h às 22h", documento: porto-ata-2025-11-11, trecho: "às sextas-feiras e aos sábados, as lojas podem abrir ao público das 8h às 22h"}
+  - {id: mesas_externas, valor: "20h30", documento: porto-ata-2025-11-11, trecho: "as mesas externas devem ser recolhidas até as 20h30 em todos os dias"}
+  - {id: doca_tarde, valor: "das 14h às 16h", documento: porto-regimento, trecho: "das 9h às 11h e das 14h às 16h"}
+  - {id: entregadores, valor: "proibida", documento: porto-regimento, trecho: "É proibida a subida de entregadores aos andares", situacao: revogado}
+  - {id: piscina_horario, valor: "das 7h às 22h", documento: porto-regimento, trecho: "A piscina da cobertura fica aberta todos os dias, das 7h às 22h"}
+  - {id: recurso_multa, valor: "12 dias", documento: porto-regimento, trecho: "O prazo para recorrer é de 12 dias corridos"}
+  - {id: cota_apartamento, valor: "R$ 1.050,00", documento: porto-ata-2026-03-12, trecho: "Apartamento R$ 1.000,00 R$ 50,00 R$ 1.050,00 60"}
+  - {id: cota_loja, valor: "R$ 787,50", documento: porto-ata-2026-03-12, trecho: "Loja R$ 750,00 R$ 37,50 R$ 787,50 6"}
+  - {id: antena_aluguel_antigo, valor: "R$ 6.200,00", documento: porto-contrato-antena, trecho: "O aluguel é de R$ 6.200,00 por mês", situacao: substituido}
+  - {id: antena_aluguel, valor: "R$ 8.150,00", documento: porto-aditivo-antena-1, trecho: "O aluguel mensal passa a ser de R$ 8.150,00"}
+  - {id: fachada_sul, valor: "74 m²", documento: porto-laudo-fachada-2026, trecho: "Sul 1.150 m² 74 m² Isolar a calçada já"}
+
+# Tipos da seção 6.3 do plano. Confirmadas em 27/12/2026 na revisão humana.
+alteracoes:
+  - id: porto-alt-1
+    tipo: substitui
+    alterado: {documento: porto-regimento, artigo: "1º", trecho: "de segunda-feira a sábado, das 8h às 20h"}
+    por: {documento: porto-ata-2025-11-11, trecho: "às sextas-feiras e aos sábados, as lojas podem abrir ao público das 8h às 22h"}
+    aprovada_em: 2025-11-11
+    inicio: 2025-12-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: porto-alt-2
+    tipo: substitui
+    alterado: {documento: porto-regimento, artigo: "1º", trecho: "Mesas externas devem ser recolhidas até 30 minutos depois do fechamento"}
+    por: {documento: porto-ata-2025-11-11, trecho: "as mesas externas devem ser recolhidas até as 20h30 em todos os dias"}
+    aprovada_em: 2025-11-11
+    inicio: 2025-12-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: porto-alt-3
+    tipo: inclui
+    alterado: {documento: porto-regimento, artigo: "14-A", trecho: null}
+    por: {documento: porto-ata-2025-11-11, trecho: "podem ser reservadas pelo aplicativo, por até três horas por dia para cada apartamento"}
+    aprovada_em: 2025-11-11
+    inicio: 2025-12-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: porto-alt-4
+    tipo: revoga
+    alterado: {documento: porto-regimento, artigo: "6º", trecho: "É proibida a subida de entregadores aos andares"}
+    por: {documento: porto-ata-2026-08-25, trecho: "Fica revogado o art. 6º do Regimento Interno"}
+    aprovada_em: 2026-08-25
+    inicio: 2026-09-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: porto-alt-5
+    tipo: suspende
+    alterado: {documento: porto-regimento, artigo: "2º", trecho: "das 9h às 11h"}
+    por: {documento: porto-ata-2026-08-25, trecho: "Fica suspenso o período da manhã, das 9h às 11h, para carga e descarga"}
+    aprovada_em: 2026-08-25
+    inicio: 2026-10-01
+    fim: 2027-04-30
+    confirmada_por: responsável pelo projeto
+  - id: porto-alt-6
+    tipo: substitui
+    alterado: {documento: porto-contrato-antena, artigo: "Cláusula 2", trecho: "O aluguel é de R$ 6.200,00 por mês"}
+    por: {documento: porto-aditivo-antena-1, trecho: "O aluguel mensal passa a ser de R$ 8.150,00"}
+    aprovada_em: 2025-09-01
+    inicio: 2025-09-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: porto-alt-7
+    tipo: substitui
+    alterado: {documento: porto-contrato-antena, artigo: "Cláusula 1", trecho: "uma área de 18 metros quadrados"}
+    por: {documento: porto-aditivo-antena-1, trecho: "A área alugada passa de 18 para 24 metros quadrados"}
+    aprovada_em: 2025-09-01
+    inicio: 2025-09-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+
+# Parecem mudar uma regra, mas não mudam.
+nao_alteram:
+  - {documento: porto-ata-2026-08-25, trecho: "A proposta foi retirada antes da votação", motivo: "A lotação da piscina continua em 25 pessoas"}
+  - {documento: porto-comunicado-2026-11-24, trecho: "Pedimos que os pacotes sejam retirados em até 24 horas", motivo: "É um pedido; o prazo do Regimento continua em 5 dias"}
+
+ausentes: [apólice, franquia, prêmio]
+
+tabelas:
+  - {documento: porto-ata-2026-03-12, caso: com bordas}
+  - {documento: porto-contrato-antena, caso: sem bordas e com texto quebrado}
+  - {documento: porto-laudo-fachada-2026, caso: sem bordas e com colunas próximas}

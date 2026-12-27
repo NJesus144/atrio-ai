@@ -1,0 +1,129 @@
+# Ficha de fatos do prédio. É a referência para conferir os PDFs e as perguntas.
+# "trecho" é cópia literal do que deve aparecer no PDF; "valor" precisa estar dentro dele.
+# Pessoas, empresas, cidade e números de identificação são inventados.
+
+versao: "1"
+data_referencia: 2026-12-27
+
+predio:
+  codigo: mirante
+  nome: Condomínio Edifício Mirante da Serra
+  endereco: Ladeira do Mirante, 77, Alto da Serra, Santa Clara do Vale/SP
+  unidades: 30
+  sindico: Norma Azeredo
+  gerente: Marina Lopes
+
+# Quem pode ler cada documento segue a tabela da seção 3 do plano.
+documentos:
+  - {id: mirante-convencao, tipo: convencao, data: 1988-06-14, titulo: "Convenção de Condomínio", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: mirante-regimento, tipo: regimento, data: 1996-09-10, titulo: "Regimento Interno", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: mirante-ata-2024-10-15, tipo: ata, data: 2024-10-15, titulo: "Ata: animais e garagem", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: mirante-ata-2026-03-24, tipo: ata, data: 2026-03-24, titulo: "Ata: orçamento, sorteio e multa por atraso", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: mirante-ata-2026-07-14, tipo: ata, data: 2026-07-14, titulo: "Ata: terraço e baterias", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+  - {id: mirante-ata-2026-09-15, tipo: ata_restrita, data: 2026-09-15, titulo: "Ata restrita: obra irregular", perfis: [gerente, sindico, diretoria]}
+  - {id: mirante-contrato-portaria-remota, tipo: contrato, data: 2025-06-02, titulo: "Contrato de portaria remota", perfis: [gerente, financeiro, sindico, diretoria]}
+  - {id: mirante-aditivo-portaria-remota-1, tipo: aditivo, data: 2026-06-01, titulo: "Primeiro aditivo ao contrato de portaria remota", perfis: [gerente, financeiro, sindico, diretoria]}
+  - {id: mirante-laudo-eletrico-2026, tipo: laudo, data: 2026-02-11, titulo: "Laudo das instalações elétricas", perfis: [gerente, sindico, diretoria]}
+  - {id: mirante-comunicado-2026-12-08, tipo: comunicado, data: 2026-12-08, titulo: "Comunicado: obra do terraço", perfis: [gerente, financeiro, sindico, morador, diretoria]}
+
+fatos:
+  - {id: vencimento_cota, valor: "dia 15", documento: mirante-convencao, trecho: "pagas até o dia 15 de cada mês"}
+  - {id: multa_atraso, valor: "20%", documento: mirante-convencao, trecho: "juros de 1% ao mês e multa de 20% sobre o débito"}
+  - {id: fundo_reserva, valor: "8%", documento: mirante-convencao, trecho: "a parcela de 8% destinada ao fundo de reserva"}
+  - {id: multa_infracao, valor: "20%", documento: mirante-convencao, trecho: "multa de 20% da contribuição mensal"}
+  - {id: quorum_convencao, valor: "20 apartamentos", documento: mirante-convencao, trecho: "dois terços dos condôminos, ou seja, 20 apartamentos"}
+  - {id: animais_peso, valor: "10 quilos", documento: mirante-regimento, trecho: "com peso de até 10 quilos", situacao: revogado}
+  - {id: animais_quantidade, valor: "dois animais", documento: mirante-ata-2024-10-15, trecho: "mantido o máximo de dois animais por apartamento"}
+  - {id: sorteio_antigo, valor: "a cada ano", documento: mirante-regimento, trecho: "sorteio realizado a cada ano", situacao: substituido}
+  - {id: sorteio, valor: "a cada dois anos", documento: mirante-ata-2024-10-15, trecho: "passa a ser realizado a cada dois anos"}
+  - {id: sorteio_proximo, valor: "março de 2028", documento: mirante-ata-2026-03-24, trecho: "até o próximo sorteio, em março de 2028"}
+  - {id: terraco_taxa, valor: "R$ 60,00", documento: mirante-regimento, trecho: "taxa de R$ 60,00", situacao: suspenso}
+  - {id: mudanca, valor: "das 8h às 18h", documento: mirante-regimento, trecho: "As mudanças serão feitas de segunda-feira a sábado, das 8h às 18h"}
+  - {id: aviso_obra_antigo, valor: "5 dias", documento: mirante-regimento, trecho: "com antecedência mínima de 5 dias", situacao: substituido}
+  - {id: aviso_obra, valor: "20 dias", documento: mirante-ata-2026-09-15, trecho: "a antecedência mínima para comunicar obras passa a ser de 20 dias"}
+  - {id: cota_2026, valor: "R$ 972,00", documento: mirante-ata-2026-03-24, trecho: "somando R$ 972,00"}
+  - {id: portaria_preco_antigo, valor: "R$ 4.350,00", documento: mirante-contrato-portaria-remota, trecho: "O preço mensal é de R$ 4.350,00", situacao: substituido}
+  - {id: portaria_preco, valor: "R$ 4.980,00", documento: mirante-aditivo-portaria-remota-1, trecho: "passa de R$ 4.350,00 para R$ 4.980,00"}
+  - {id: tomada_lavanderia, valor: "74 °C", documento: mirante-laudo-eletrico-2026, trecho: "Lavanderia, tomada 2 74 °C 60 °C Desligar já"}
+
+# Tipos da seção 6.3 do plano. Confirmadas em 27/12/2026 na revisão humana.
+alteracoes:
+  - id: mirante-alt-1
+    tipo: revoga
+    alterado: {documento: mirante-regimento, artigo: "17", trecho: "com peso de até 10 quilos"}
+    por: {documento: mirante-ata-2024-10-15, trecho: "Fica revogado o limite de peso de 10 quilos"}
+    aprovada_em: 2024-10-15
+    inicio: 2024-11-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: mirante-alt-2
+    tipo: substitui
+    alterado: {documento: mirante-regimento, artigo: "9º", trecho: "sorteio realizado a cada ano, na assembleia de março"}
+    por: {documento: mirante-ata-2024-10-15, trecho: "passa a ser realizado a cada dois anos, sempre em março de ano par"}
+    aprovada_em: 2024-10-15
+    inicio: 2024-11-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: mirante-alt-3
+    tipo: suspende
+    alterado: {documento: mirante-regimento, artigo: "12", trecho: "O terraço poderá ser usado por todos os moradores das 8h às 22h"}
+    por: {documento: mirante-ata-2026-07-14, trecho: "Fica suspenso o uso do terraço"}
+    aprovada_em: 2026-07-14
+    inicio: 2026-08-01
+    fim: 2027-02-28
+    confirmada_por: responsável pelo projeto
+  - id: mirante-alt-4
+    tipo: inclui
+    alterado: {documento: mirante-regimento, artigo: "15-A", trecho: null}
+    por: {documento: mirante-ata-2026-07-14, trecho: "É proibido carregar baterias de patinetes, bicicletas e outros equipamentos de transporte nas partes comuns do edifício"}
+    aprovada_em: 2026-07-14
+    inicio: 2026-08-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: mirante-alt-5
+    tipo: substitui # alteração em ata restrita: o morador não pode ler
+    alterado: {documento: mirante-regimento, artigo: "22", trecho: "com antecedência mínima de 5 dias"}
+    por: {documento: mirante-ata-2026-09-15, trecho: "a antecedência mínima para comunicar obras passa a ser de 20 dias"}
+    aprovada_em: 2026-09-15
+    inicio: 2026-10-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: mirante-alt-6
+    tipo: substitui
+    alterado: {documento: mirante-contrato-portaria-remota, artigo: "Cláusula 4", trecho: "O preço mensal é de R$ 4.350,00"}
+    por: {documento: mirante-aditivo-portaria-remota-1, trecho: "o preço mensal passa de R$ 4.350,00 para R$ 4.980,00"}
+    aprovada_em: 2026-06-01
+    inicio: 2026-06-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+  - id: mirante-alt-7
+    tipo: substitui
+    alterado: {documento: mirante-contrato-portaria-remota, artigo: "Cláusula 1", trecho: "todos os dias, das 19h às 7h"}
+    por: {documento: mirante-aditivo-portaria-remota-1, trecho: "passa a cobrir também os domingos e feriados, durante as 24 horas do dia"}
+    aprovada_em: 2026-06-01
+    inicio: 2026-06-01
+    fim: null
+    confirmada_por: responsável pelo projeto
+
+# Regras que continuam no documento, mas cuja validade uma pessoa colocou em dúvida.
+# O sistema informa a regra sempre junto com o aviso. A IA nunca faz essa marcação.
+validade_em_duvida:
+  - documento: mirante-convencao
+    artigo: "10"
+    trecho: "multa de 20% sobre o débito"
+    motivo: "A lei atual pode ter limite menor; a administradora vai consultar um advogado"
+    origem: {documento: mirante-ata-2026-03-24, trecho: "porque a lei atual traria um limite menor"}
+    marcada_por: responsável pelo projeto
+
+# Parecem mudar uma regra, mas não mudam.
+nao_alteram:
+  - {documento: mirante-ata-2026-03-24, trecho: "nada foi votado", motivo: "A multa de 20% foi questionada, mas a Convenção não mudou"}
+  - {documento: mirante-ata-2026-07-14, trecho: "a sugestão foi retirada pelo próprio autor, sem votação", motivo: "Lavanderia aos domingos não foi aprovada"}
+  - {documento: mirante-comunicado-2026-12-08, trecho: "a empresa pretende concluir os serviços até o fim de janeiro", motivo: "Previsão da obra; a suspensão do terraço continua até 28/02/2027"}
+
+ausentes: [piscina, academia]
+
+tabelas:
+  - {documento: mirante-ata-2026-03-24, caso: com bordas}
+  - {documento: mirante-contrato-portaria-remota, caso: sem bordas e com texto quebrado}
+  - {documento: mirante-laudo-eletrico-2026, caso: sem bordas e com colunas próximas}
