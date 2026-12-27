@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "question"
+  ],
+  "properties": {
+    "question": {
+      "type": "string",
+      "maxLength": 1000,
+      "pattern": "[0-9A-Za-zÀ-ÖØ-öø-ÿ]"
+    }
+  }
+}

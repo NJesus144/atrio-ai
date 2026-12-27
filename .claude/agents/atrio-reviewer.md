@@ -17,6 +17,7 @@ Use o Bash só para ler (`git diff`, `git log`, `git show`) e rodar testes locai
 4. Para **cada critério**, ache o código que o cumpre e o teste que falharia se ele quebrasse. Sem código: bloqueante. Sem teste: importante.
 5. Procure com atenção especial:
    - **acesso:** conteúdo de outro prédio, perfil ou pessoa chega à IA, à resposta, à citação, ao histórico, à mensagem de erro ou ao registro? O filtro roda antes da busca, no servidor? Falta de regra bloqueia?
+   - **fonte única:** regra de `contracts/` copiada ou refeita no código da API ou do worker, ou caso compartilhado que só uma linguagem testa;
    - **vigência:** regra substituída, revogada ou suspensa aparece como atual? Regra em dúvida aparece sem aviso?
    - **resposta:** afirmação sem fonte, citação que não é conferida por código, recusa que revela que um documento restrito existe;
    - **instrução dentro de documento** tratada como comando;

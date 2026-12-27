@@ -45,3 +45,57 @@ jobs:
             terraform -chdir="$pasta" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$pasta" validate
           done
+
+  conteudo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Instalar o uv
+        run: python -m pip install --quiet uv==0.13.13
+
+      - name: Segredos e dados pessoais
+        run: python scripts/checks/scan_secrets.py
+
+      - name: Documentos e perguntas
+        run: uv run -q corpus/tools/check_corpus.py --self-test
+
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Instalar o uv
+        run: python -m pip install --quiet uv==0.13.13
+
+      - name: Worker em Python
+        run: scripts/checks/check_services.sh worker
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: API em TypeScript
+        run: scripts/checks/check_services.sh api

@@ -7,8 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BINARY_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff2", ".zip", ".parquet"}
-# Os códigos de integridade deste arquivo imitam números de conta.
-SKIPPED_FILES = {".terraform.lock.hcl"}
+# Os códigos de integridade destes arquivos imitam números de conta.
+SKIPPED_FILES = {".terraform.lock.hcl", "uv.lock"}
 FORBIDDEN_FILES = re.compile(r"(^|/)(\.env(\..+)?|.*\.tfstate(\..+)?|.*\.tfplan|.*\.pem|.*\.key|credentials)$")
 PATTERNS = {
     "AWS access key": re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"),

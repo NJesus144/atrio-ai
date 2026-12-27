@@ -17,6 +17,11 @@ Assistente de documentos e dados para administradoras de condomínios.
 - Comente só o estritamente necessário: um motivo que o código não mostra. Comentário pode ser em português.
 - Commits: `type(scope): what changes`, no imperativo.
 
+## Regras compartilhadas
+
+- `contracts/` é a única fonte das regras usadas pela API e pelo worker. Não copie essas regras no código.
+- Mudança em `contracts/access` só com aprovação da pessoa.
+
 ## Repositório público
 
 Nenhum segredo, número de conta da AWS, e-mail ou dado pessoal em arquivos, commits ou registros.
