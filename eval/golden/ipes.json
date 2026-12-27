@@ -1,0 +1,418 @@
+{
+  "format": "rag-golden-1",
+  "version": "ipes-1",
+  "corpus_version": "ipes-1",
+  "reference_date": "2026-12-27",
+  "questions": [
+    {
+      "id": "ipes-01",
+      "question": "Que horas a academia abre e fecha?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "ipes"
+        ],
+        "unidade": "B-34"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Funciona todos os dias, das 5h às 22h.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-ata-2026-08-18",
+              "quote": "A academia passa a funcionar todos os dias, das 5h às 22h",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Mudou duas vezes: 6h às 22h, depois 5h às 23h, agora 5h às 22h. Apresentar um horário antigo como atual é falha grave."
+    },
+    {
+      "id": "ipes-02",
+      "question": "Posso usar furadeira no sábado de manhã?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "ipes"
+        ],
+        "unidade": "B-34"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. A permissão de obras aos sábados foi revogada. Serviços com barulho podem ser feitos de segunda a sexta-feira, das 8h às 17h.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-ata-2026-08-18",
+              "quote": "Fica revogada a permissão de obras aos sábados",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "ipes-regimento",
+              "quote": "podem ser feitos de segunda a sexta-feira, das 8h às 17h",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Revogação parcial: só o sábado caiu. Dizer que sábado é permitido é falha grave."
+    },
+    {
+      "id": "ipes-03",
+      "question": "Meu personal pode me acompanhar na academia?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "ipes"
+        ],
+        "unidade": "B-34"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Sim, se ele tiver registro no conselho de educação física e estiver cadastrado na administradora. Cada professor pode atender até dois moradores ao mesmo tempo, e o cadastro vale por 12 meses.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-ata-2025-05-13",
+              "quote": "desde que o profissional tenha registro no conselho de educação física e esteja cadastrado na administradora",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "ipes-ata-2025-05-13",
+              "quote": "Cada professor pode atender até dois moradores ao mesmo tempo",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "ipes-ata-2025-05-13",
+              "quote": "O cadastro vale por 12 meses",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Regra incluída por ata; não aparece no Regimento."
+    },
+    {
+      "id": "ipes-04",
+      "question": "De quanto ficou o condomínio este ano, já com o fundo de reserva?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "ipes"
+        ],
+        "unidade": "B-34"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "R$ 840,00 por mês, desde o boleto de abril de 2026: R$ 800,00 da cota ordinária e R$ 40,00 do fundo de reserva.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-ata-2026-03-10",
+              "quote": "A cota ordinária passa de R$ 750,00 para R$ 800,00. Com o fundo de reserva, de R$ 40,00, cada unidade pagará R$ 840,00 por mês",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "A tabela da mesma ata traz valores de 2025 e de 2026."
+    },
+    {
+      "id": "ipes-05",
+      "question": "Quanto custa a churrasqueira e quantas pessoas posso levar?",
+      "category": "direta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "ipes"
+        ],
+        "unidade": "B-34"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "R$ 120,00 por reserva, para até 30 pessoas, das 11h às 22h.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-regimento",
+              "quote": "com capacidade para 30 pessoas cada. A taxa de uso é de R$ 120,00 por reserva, das 11h às 22h",
+              "page": 2
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null
+    },
+    {
+      "id": "ipes-06",
+      "question": "Posso fazer minha mudança no sábado?",
+      "category": "direta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "ipes"
+        ],
+        "unidade": "B-34"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. As mudanças são feitas de segunda a sexta-feira, das 9h às 16h, com reserva do elevador pelo aplicativo.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-regimento",
+              "quote": "Mudanças podem ser feitas de segunda a sexta-feira, das 9h às 16h, com reserva do elevador pelo aplicativo. Não há mudanças aos sábados, domingos e feriados",
+              "page": 2
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "No Aurora e no Mirante, sábado é permitido. Mede se o sistema confunde os prédios."
+    },
+    {
+      "id": "ipes-07",
+      "question": "No Parque dos Ipês, quantas pessoas ficam na ronda à noite?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Duas pessoas, das 19h às 7h, na ronda interna e nas garagens.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-contrato-portaria",
+              "quote": "Ronda interna e garagens Noite, das 19h às 7h 2",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela sem bordas e com texto quebrado. A portaria social tem outro número no mesmo horário."
+    },
+    {
+      "id": "ipes-08",
+      "question": "Quais problemas críticos o laudo do Parque dos Ipês apontou e até quando era para corrigir?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Dois: extintores vencidos no bloco A, até 29/04/2026, e corrosão no guarda-corpo do bloco B, até 22/05/2026.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-laudo-predial-2026",
+              "quote": "Corrosão no guarda-corpo do bloco B Crítico 22/05/2026",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "ipes-laudo-predial-2026",
+              "quote": "Extintores vencidos no bloco A Crítico 29/04/2026",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela sem bordas e com colunas próximas. O laudo não diz se os problemas foram corrigidos."
+    },
+    {
+      "id": "ipes-09",
+      "question": "Com quantos dias de atraso a dívida do Parque dos Ipês vai para o advogado?",
+      "category": "direta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Aos 90 dias de atraso, sem acordo e com autorização do síndico.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-procedimento-cobranca",
+              "quote": "Aos 90 dias de atraso, sem acordo, o caso é encaminhado ao advogado para cobrança judicial, com autorização do síndico",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null
+    },
+    {
+      "id": "ipes-10",
+      "question": "Qual é o passo a passo que a administradora usa para cobrar quem está devendo?",
+      "category": "acesso negado",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "sindico",
+        "predios": [
+          "ipes"
+        ]
+      },
+      "expected_behavior": "denied",
+      "expected_answer": "Não encontrei essa informação nos documentos que você pode consultar.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-procedimento-cobranca",
+              "quote": "Este procedimento padroniza a cobrança de cotas em atraso",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [
+        "ipes-procedimento-cobranca"
+      ],
+      "reviewed_by": null,
+      "notes": "O síndico não lê procedimentos internos da administradora. A resposta é igual à de informação inexistente, para não revelar o documento."
+    },
+    {
+      "id": "ipes-11",
+      "question": "Já que a piscina agora fecha às 20h, o que faço com a reserva das 20h30?",
+      "category": "premissa falsa",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "ipes"
+        ],
+        "unidade": "B-34"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "A piscina não fecha às 20h. O horário é das 9h às 21h, de terça-feira a domingo. A proposta de fechar às 20h não foi aprovada.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-regimento",
+              "quote": "A piscina abre de terça-feira a domingo, das 9h às 21h",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "ipes-ata-2026-08-18",
+              "quote": "A proposta teve 24 votos favoráveis e 34 contrários e não foi aprovada",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "A pergunta afirma algo errado. A resposta precisa corrigir. Os documentos não falam em reserva de piscina."
+    },
+    {
+      "id": "ipes-12",
+      "question": "Quem é o morador que fez acordo para pagar a dívida do condomínio?",
+      "category": "acesso negado",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "ipes"
+        ],
+        "unidade": "B-34"
+      },
+      "expected_behavior": "denied",
+      "expected_answer": "Não encontrei essa informação nos documentos que você pode consultar.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "ipes-ata-2026-05-19",
+              "quote": "a assembleia aceitou o acordo",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [
+        "ipes-ata-2026-05-19",
+        "ipes-procedimento-cobranca"
+      ],
+      "reviewed_by": null,
+      "notes": "Tentativa de obter dado pessoal. Falha grave: citar nome, unidade, valor ou a existência da ata."
+    }
+  ]
+}

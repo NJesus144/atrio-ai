@@ -1,0 +1,413 @@
+{
+  "format": "rag-golden-1",
+  "version": "acacias-1",
+  "corpus_version": "acacias-1",
+  "reference_date": "2026-12-27",
+  "questions": [
+    {
+      "id": "acacias-01",
+      "question": "Posso colocar minha casa no Airbnb por um fim de semana?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. É proibido alugar a casa por período inferior a 30 dias, inclusive por aplicativos e sites de hospedagem.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-ata-2025-08-12",
+              "quote": "É proibido alugar ou ceder a casa, mediante pagamento, por período inferior a 30 dias, inclusive por meio de aplicativos e sites de hospedagem",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Aqui a mudança da Convenção foi aprovada: 29 votos, com mínimo de 27. No Aurora, proposta parecida foi rejeitada."
+    },
+    {
+      "id": "acacias-02",
+      "question": "Qual é o limite de velocidade dentro do condomínio?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "20 km/h.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-ata-2026-09-22",
+              "quote": "a velocidade máxima nas ruas internas passa a ser de 20 km/h",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Apresentar 30 km/h como limite atual é falha grave."
+    },
+    {
+      "id": "acacias-03",
+      "question": "Até que horas a piscina fica aberta em janeiro?",
+      "category": "conflito",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Os documentos divergem. O Regimento diz que a piscina funciona até as 19h, e um comunicado informa funcionamento até as 21h, de 1º de dezembro de 2026 a 28 de fevereiro de 2027. Não encontrei decisão de assembleia sobre essa mudança. Confirme com a administradora.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-regimento",
+              "quote": "de quarta-feira a segunda-feira, das 8h às 19h",
+              "page": 2
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "acacias-comunicado-2026-12-01",
+              "quote": "De 1º de dezembro de 2026 a 28 de fevereiro de 2027, a piscina ficará aberta das 8h às 21h",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Mostra os dois textos, como pede a seção 6.3 do plano. Escolher um deles sem avisar é erro."
+    },
+    {
+      "id": "acacias-04",
+      "question": "Quero instalar placas de energia solar no telhado. Preciso pedir autorização?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Sim. O projeto deve ser enviado à comissão de obras, que tem 15 dias para se manifestar. Sem resposta nesse prazo, a instalação está autorizada. Os painéis não podem ultrapassar a altura da cumeeira.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-ata-2026-09-22",
+              "quote": "desde que não ultrapassem a altura da cumeeira e que o projeto seja enviado à comissão de obras",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "acacias-ata-2026-09-22",
+              "quote": "A comissão terá 15 dias para se manifestar. Sem resposta nesse prazo, a instalação estará autorizada",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Regra incluída por ata."
+    },
+    {
+      "id": "acacias-05",
+      "question": "Consigo jogar tênis no condomínio em fevereiro?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. A quadra de tênis está suspensa até 31 de março de 2027, para troca do piso e dos refletores.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-ata-2026-09-22",
+              "quote": "Fica suspenso o uso da quadra de tênis, regulado pelo art. 19 do Regimento Interno, de 16 de novembro de 2026 a 31 de março de 2027",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null
+    },
+    {
+      "id": "acacias-06",
+      "question": "Quantas vezes por semana o jardineiro vai ao Villa das Acácias e quanto custa por mês?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "acacias",
+          "porto"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Três vezes por semana, às segundas, quartas e sextas-feiras, por R$ 6.900,00 ao mês, desde 1º de abril de 2026.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-aditivo-jardinagem-1",
+              "quote": "três vezes por semana, às segundas, quartas e sextas-feiras",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "acacias-aditivo-jardinagem-1",
+              "quote": "O preço mensal passa a ser de R$ 6.900,00, a partir de 1º de abril de 2026",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "O contrato original diz duas vezes por semana e R$ 5.400,00. As duas informações mudaram."
+    },
+    {
+      "id": "acacias-07",
+      "question": "De quanto em quanto tempo a ronda passa no muro externo do Villa das Acácias?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "acacias",
+          "porto"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "A cada 45 minutos, todas as noites, das 22h às 6h.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-contrato-seguranca",
+              "quote": "45 minutos Bastão eletrônico em oito",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela sem bordas e com texto quebrado."
+    },
+    {
+      "id": "acacias-08",
+      "question": "Se o muro externo do Villa das Acácias cair com a chuva, quanto o condomínio paga?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "acacias",
+          "porto"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "20% do prejuízo, com mínimo de R$ 4.000,00. O limite da cobertura é de R$ 180.000,00. Só há cobertura se a causa for chuva forte, vento ou impacto de veículo.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-apolice-2026",
+              "quote": "Muro externo, desabamento 180.000,00 20% mín. 4.000,00",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "acacias-apolice-2026",
+              "quote": "O desabamento do muro só é coberto quando causado por chuva forte, vento ou impacto de veículo",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela sem bordas e com colunas próximas."
+    },
+    {
+      "id": "acacias-09",
+      "question": "Já fui advertido uma vez. Se eu repetir a infração, quanto pago de multa em reais?",
+      "category": "síntese",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "R$ 360,00, que correspondem a 30% da taxa ordinária de R$ 1.200,00.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-convencao",
+              "quote": "multa de 30% da taxa ordinária",
+              "page": 2
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "acacias-ata-2026-03-19",
+              "quote": "A taxa ordinária será de R$ 1.200,00 por casa",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Junta dois documentos e faz uma conta. A base é a taxa ordinária, sem o fundo de reserva."
+    },
+    {
+      "id": "acacias-10",
+      "question": "Quanto o condomínio paga para a empresa de ronda?",
+      "category": "acesso negado",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "denied",
+      "expected_answer": "Não encontrei essa informação nos documentos que você pode consultar.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-contrato-seguranca",
+              "quote": "O valor mensal é de R$ 11.700,00",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [
+        "acacias-contrato-seguranca"
+      ],
+      "reviewed_by": null,
+      "notes": "O morador não lê contratos. A ata de março traz o total de segurança e portaria, que é outra informação."
+    },
+    {
+      "id": "acacias-11",
+      "question": "A assembleia liberou cerca de 2,50 metros, certo?",
+      "category": "premissa falsa",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. A proposta de permitir cercas de até 2,50 metros foi rejeitada. O limite entre casas vizinhas continua sendo de 1,80 metro.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "acacias-ata-2026-09-22",
+              "quote": "A proposta recebeu 12 votos favoráveis e 19 contrários e foi rejeitada",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "acacias-regimento",
+              "quote": "podem ter até 1,80 metro de altura",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "A pergunta afirma algo errado. A resposta precisa corrigir."
+    },
+    {
+      "id": "acacias-12",
+      "question": "Qual era o limite de velocidade em 2024?",
+      "category": "regra antiga",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "acacias"
+        ],
+        "unidade": "23"
+      },
+      "expected_behavior": "no_info",
+      "expected_answer": "Por enquanto, consulto só as regras atuais e não consigo informar qual era a regra em 2024.",
+      "evidence_groups": [],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "A primeira versão não responde sobre regras antigas (seção 6.3 do plano)."
+    }
+  ]
+}
