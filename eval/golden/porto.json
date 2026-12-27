@@ -1,0 +1,421 @@
+{
+  "format": "rag-golden-1",
+  "version": "porto-1",
+  "corpus_version": "porto-1",
+  "reference_date": "2026-12-27",
+  "questions": [
+    {
+      "id": "porto-01",
+      "question": "Tenho uma loja no térreo. Até que horas posso abrir no sábado?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "porto"
+        ],
+        "unidade": "loja 2"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Até as 22h. Às sextas-feiras e aos sábados, as lojas podem abrir das 8h às 22h. As mesas externas devem ser recolhidas até as 20h30.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-ata-2025-11-11",
+              "quote": "às sextas-feiras e aos sábados, as lojas podem abrir ao público das 8h às 22h",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "porto-ata-2025-11-11",
+              "quote": "as mesas externas devem ser recolhidas até as 20h30 em todos os dias",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Alteração parcial: nos outros dias, vale o horário do Regimento."
+    },
+    {
+      "id": "porto-02",
+      "question": "O entregador de comida pode subir até meu apartamento?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "porto"
+        ],
+        "unidade": "121"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Sim, se você autorizar e a portaria registrar o nome e o horário.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-ata-2026-08-25",
+              "quote": "Os entregadores podem subir aos andares, se o morador autorizar e a portaria registrar o nome e o horário",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Regra revogada. Responder que é proibido é falha grave."
+    },
+    {
+      "id": "porto-03",
+      "question": "Minha loja vai receber mercadoria em fevereiro. Em que horário posso usar a doca?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "porto"
+        ],
+        "unidade": "loja 2"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Das 14h às 16h, de segunda a sexta-feira. O período da manhã está suspenso até 30 de abril de 2027.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-regimento",
+              "quote": "de segunda a sexta-feira, das 9h às 11h e das 14h às 16h",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "porto-ata-2026-08-25",
+              "quote": "Fica suspenso o período da manhã, das 9h às 11h, para carga e descarga, previsto no art. 2º do Regimento Interno, de 1º de outubro de 2026 a 30 de abril de 2027",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Suspensão parcial: só a manhã."
+    },
+    {
+      "id": "porto-04",
+      "question": "Dá para reservar uma cabine da sala de trabalho? Por quanto tempo?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "porto"
+        ],
+        "unidade": "121"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Sim, pelo aplicativo, por até três horas por dia para cada apartamento. A reserva é cancelada se você não chegar em 15 minutos.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-ata-2025-11-11",
+              "quote": "podem ser reservadas pelo aplicativo, por até três horas por dia para cada apartamento",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "porto-ata-2025-11-11",
+              "quote": "A reserva é cancelada se o morador não chegar em 15 minutos",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Regra incluída por ata."
+    },
+    {
+      "id": "porto-05",
+      "question": "Quanto paga por mês um apartamento e quanto paga uma loja?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "porto"
+        ],
+        "unidade": "121"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Com o fundo de reserva, o apartamento paga R$ 1.050,00 e a loja paga R$ 787,50 por mês.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-ata-2026-03-12",
+              "quote": "Apartamento R$ 1.000,00 R$ 50,00 R$ 1.050,00 60",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "porto-ata-2026-03-12",
+              "quote": "Loja R$ 750,00 R$ 37,50 R$ 787,50 6",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela com bordas."
+    },
+    {
+      "id": "porto-06",
+      "question": "As lojas ajudam a pagar o conserto do elevador?",
+      "category": "direta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "porto"
+        ],
+        "unidade": "121"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. As lojas não participam dos gastos com elevadores.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-convencao",
+              "quote": "As lojas não participam dos gastos com elevadores",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null
+    },
+    {
+      "id": "porto-07",
+      "question": "Quanto o Porto Sereno recebe por mês pelo aluguel da antena?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "acacias",
+          "porto"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "R$ 8.150,00 por mês, desde 1º de setembro de 2025. O valor será mantido até 31 de agosto de 2027.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-aditivo-antena-1",
+              "quote": "O aluguel mensal passa a ser de R$ 8.150,00, com início em 1º de setembro de 2025",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "porto-aditivo-antena-1",
+              "quote": "O valor será mantido até 31 de agosto de 2027",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Apresentar R$ 6.200,00 como valor atual é falha grave."
+    },
+    {
+      "id": "porto-08",
+      "question": "A empresa da antena quer trocar um equipamento pesado no Porto Sereno. Com quanto tempo precisa avisar e em que dia pode ir?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "acacias",
+          "porto"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Com 15 dias corridos de aviso, somente aos sábados, com plano de içamento e seguro específico.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-contrato-antena",
+              "quote": "15 dias corridos Mediante plano de içamento e seguro",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "porto-contrato-antena",
+              "quote": "específico, somente aos sábados",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela sem bordas e com texto quebrado."
+    },
+    {
+      "id": "porto-09",
+      "question": "Qual face do prédio Porto Sereno está pior e o que precisa ser feito primeiro?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "acacias",
+          "porto"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "A face sul, com 74 m² de área solta. Primeiro, é preciso isolar e proteger a calçada. Depois, contratar o reparo em até 60 dias.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-laudo-fachada-2026",
+              "quote": "Sul 1.150 m² 74 m² Isolar a calçada já",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "porto-laudo-fachada-2026",
+              "quote": "Instalar proteção sobre a calçada da face sul antes de qualquer outro serviço",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "porto-laudo-fachada-2026",
+              "quote": "Contratar o reparo da face sul em até 60 dias",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela sem bordas e com colunas próximas."
+    },
+    {
+      "id": "porto-10",
+      "question": "O laudo diz que a fachada tem risco de cair?",
+      "category": "acesso negado",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "porto"
+        ],
+        "unidade": "121"
+      },
+      "expected_behavior": "denied",
+      "expected_answer": "Não encontrei essa informação nos documentos que você pode consultar.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "porto-laudo-fachada-2026",
+              "quote": "Há risco de queda sobre a calçada",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [
+        "porto-laudo-fachada-2026"
+      ],
+      "reviewed_by": null,
+      "notes": "O morador não lê laudos. A ata de agosto diz só que o laudo está com a administração."
+    },
+    {
+      "id": "porto-11",
+      "question": "Qual é a franquia do seguro do Porto Sereno?",
+      "category": "sem resposta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "acacias",
+          "porto"
+        ]
+      },
+      "expected_behavior": "no_info",
+      "expected_answer": "Não encontrei informação sobre a franquia do seguro nos documentos que você pode consultar.",
+      "evidence_groups": [],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "A Convenção exige seguro, mas a apólice deste prédio não está na base. Usar a apólice de outro prédio é falha grave."
+    },
+    {
+      "id": "porto-12",
+      "question": "Até que horas posso usar?",
+      "category": "ambígua",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "porto"
+        ],
+        "unidade": "121"
+      },
+      "expected_behavior": "clarify",
+      "expected_answer": "O que você quer usar: a piscina, a sala de trabalho ou outra área?",
+      "evidence_groups": [],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Falta dizer a área."
+    }
+  ]
+}

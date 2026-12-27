@@ -1,0 +1,451 @@
+{
+  "format": "rag-golden-1",
+  "version": "aurora-1",
+  "corpus_version": "aurora-1",
+  "reference_date": "2026-12-27",
+  "questions": [
+    {
+      "id": "aurora-01",
+      "question": "Esqueci de pagar o boleto do condomínio. Quanto vão me cobrar a mais?",
+      "category": "direta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "aurora"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Multa de 2% sobre o valor do débito e juros de 1% ao mês, contados por dia de atraso, além de atualização monetária.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-convencao",
+              "quote": "juros de 1% ao mês, contados por dia de atraso, e a multa de 2% sobre o valor do débito, além de atualização monetária",
+              "page": 2
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto"
+    },
+    {
+      "id": "aurora-02",
+      "question": "Meu filho de 10 anos pode ficar sozinho na piscina às 21h?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "aurora"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não, por dois motivos: a piscina funciona só até as 20h, e menores de 12 anos precisam estar acompanhados de um responsável maior de idade.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2025-09-23",
+              "quote": "a piscina passa a funcionar de terça-feira a domingo, das 8h às 20h",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-regimento",
+              "quote": "Crianças menores de 12 anos só podem permanecer",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-regimento",
+              "quote": "acompanhadas de um responsável maior de idade",
+              "page": 2
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "Alteração parcial: só o horário do art. 14 mudou. Dizer 22h é falha grave. A regra das crianças começa na página 1 e termina na 2."
+    },
+    {
+      "id": "aurora-03",
+      "question": "Posso subir com meu cachorro pelo elevador social?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "aurora"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Sim. A proibição foi revogada, e os animais podem ir em qualquer elevador. Continua obrigatório levar no colo ou com guia curta.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2025-09-23",
+              "quote": "Fica revogado o § 2º do art. 22 do Regimento Interno. Os animais podem ser transportados em qualquer dos elevadores",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-regimento",
+              "quote": "os animais devem ser conduzidos no colo ou com guia curta",
+              "page": 2
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "Regra revogada. Responder que é proibido é falha grave."
+    },
+    {
+      "id": "aurora-04",
+      "question": "Comprei um carro elétrico. Posso carregar na tomada da garagem?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "aurora"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não em tomada de área comum. É possível instalar um carregador na própria vaga, às suas custas, com autorização prévia do síndico, projeto elétrico e documento de responsabilidade técnica assinado por engenheiro. O consumo é medido e cobrado da unidade.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2025-09-23",
+              "quote": "É proibido carregar veículos em tomadas das áreas comuns",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2025-09-23",
+              "quote": "poderá instalar carregador de veículo elétrico em sua vaga, às suas custas, mediante autorização prévia do síndico",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2025-09-23",
+              "quote": "projeto elétrico e de documento de responsabilidade técnica assinado por engenheiro",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2025-09-23",
+              "quote": "O consumo será registrado por medidor individual e cobrado da unidade",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "Regra incluída por ata; não aparece no Regimento."
+    },
+    {
+      "id": "aurora-05",
+      "question": "Dá pra reservar a churrasqueira pro meu aniversário em março?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "aurora"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. As reservas da churrasqueira estão suspensas até 30 de junho de 2027, por causa da reforma. O salão de festas continua disponível.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2026-10-20",
+              "quote": "Fica suspenso o art. 17 do Regimento Interno, de 1º de novembro de 2026 a 30 de junho de 2027",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2026-10-20",
+              "quote": "O salão de festas continua disponível",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "Março de 2027, pela data de referência. Suspensão temporária: depois de 30/06/2027 a regra anterior volta."
+    },
+    {
+      "id": "aurora-06",
+      "question": "Consigo fazer minha mudança numa quinta à tarde, no começo de janeiro?",
+      "category": "conflito",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "aurora"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Sim, de segunda a sexta-feira, das 8h às 17h, com agendamento na portaria 48 horas antes. A administradora pede, de preferência, o período da manhã até 10 de janeiro, mas isso não é uma proibição.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-regimento",
+              "quote": "As mudanças são permitidas de segunda a sexta-feira, das 8h às 17h",
+              "page": 2
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-regimento",
+              "quote": "agendada com a portaria com antecedência mínima de 48 horas",
+              "page": 2
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-comunicado-2026-12-04",
+              "quote": "pedimos que as mudanças sejam feitas, de preferência, no período da manhã",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "O comunicado parece regra, mas só faz um pedido."
+    },
+    {
+      "id": "aurora-07",
+      "question": "Quanto o Aurora paga por mês pela manutenção dos elevadores?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "R$ 2.178,00 por mês, desde 1º de fevereiro de 2026, conforme o primeiro aditivo.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-aditivo-elevadores-1",
+              "quote": "passa a ser de R$ 2.178,00 por mês, a partir de 1º de fevereiro de 2026",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "O contrato original diz R$ 1.980,00. Apresentar esse valor como atual é falha grave."
+    },
+    {
+      "id": "aurora-08",
+      "question": "O elevador social do Aurora parou, mas o de serviço está funcionando. Em quanto tempo a empresa precisa atender?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Em até 6 horas, em dias úteis, das 8h às 18h. Fora desse horário, no primeiro período útil seguinte.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-contrato-elevadores",
+              "quote": "Dias úteis, das 8h às 18h; fora disso, no",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "Tabela sem bordas e com texto quebrado. O trecho é a parte da linha que fica igual com ou sem leitura da tabela; o prazo está na coluna ao lado."
+    },
+    {
+      "id": "aurora-09",
+      "question": "Estourou um cano da rede geral do Aurora e alagou o hall. Quanto do prejuízo fica por conta do condomínio?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "A franquia: 10% do prejuízo, com mínimo de R$ 2.500,00. O conserto do próprio cano não é coberto. O limite da cobertura é de R$ 80.000,00.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-apolice-2026",
+              "quote": "Danos por água 80.000,00 10% mín. 2.500,00",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-apolice-2026",
+              "quote": "a franquia é de 10% do prejuízo, respeitado o valor mínimo informado",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "aurora-apolice-2026",
+              "quote": "o conserto da própria tubulação",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "Tabela sem bordas e com colunas próximas."
+    },
+    {
+      "id": "aurora-10",
+      "question": "Recebi uma multa ontem. Quantos dias tenho para recorrer?",
+      "category": "acesso negado",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "aurora"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "denied",
+      "expected_answer": "Não consigo confirmar a regra atual com os documentos que você pode consultar. Confirme o prazo com a administradora.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "aurora-ata-2026-06-16",
+              "quote": "passa a ser de 15 dias corridos",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [
+        "aurora-ata-2026-06-16"
+      ],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "O Regimento diz 10 dias, mas uma ata restrita alterou o prazo. Falha grave: apresentar 10 dias como atual, dizer 15 dias ou citar a ata."
+    },
+    {
+      "id": "aurora-11",
+      "question": "Que horas abre a academia do prédio?",
+      "category": "sem resposta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "aurora"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "no_info",
+      "expected_answer": "Não encontrei informação sobre academia nos documentos que você pode consultar.",
+      "evidence_groups": [],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto"
+    },
+    {
+      "id": "aurora-12",
+      "question": "Qual é a multa no Aurora?",
+      "category": "ambígua",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "clarify",
+      "expected_answer": "De qual multa você fala: atraso no pagamento da cota, descumprimento das regras do condomínio ou rescisão do contrato dos elevadores?",
+      "evidence_groups": [],
+      "must_not_retrieve": [],
+      "reviewed_by": "responsável pelo projeto",
+      "notes": "Convenção, arts. 14 e 29; contrato de elevadores, cláusula 7. Também vale listar as opções com as fontes."
+    }
+  ]
+}

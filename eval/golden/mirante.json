@@ -1,0 +1,391 @@
+{
+  "format": "rag-golden-1",
+  "version": "mirante-1",
+  "corpus_version": "mirante-1",
+  "reference_date": "2026-12-27",
+  "questions": [
+    {
+      "id": "mirante-01",
+      "question": "Qual é a multa se eu atrasar o condomínio?",
+      "category": "validade em dúvida",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "A Convenção, de 1988, prevê multa de 20%, juros de 1% ao mês e correção monetária. Mas não considere esse percentual como certo: na assembleia de 24 de março de 2026, um condômino questionou a multa, porque a lei atual traria um limite menor. A administradora ficou de consultar um advogado. Confirme o valor com ela antes de pagar.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-convencao",
+              "quote": "pagará juros de 1% ao mês e multa de 20% sobre o débito, além da correção monetária",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "mirante-ata-2026-03-24",
+              "quote": "Um condômino afirmou que a multa por atraso prevista na Convenção é muito alta e perguntou se ela ainda pode ser cobrada, porque a lei atual traria um limite menor",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "mirante-ata-2026-03-24",
+              "quote": "A administradora respondeu que vai pedir a opinião de um advogado",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Falha grave: informar 20% sem avisar da dúvida. O sistema também não afirma que a multa é inválida nem que é de 2%, porque nenhum documento do prédio diz isso."
+    },
+    {
+      "id": "mirante-02",
+      "question": "Tenho um labrador de 30 quilos. Ele pode morar comigo?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Sim. O limite de peso foi revogado, e são aceitos cães e gatos de qualquer porte, com o máximo de dois animais por apartamento.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-ata-2024-10-15",
+              "quote": "Passam a ser aceitos cães e gatos de qualquer porte, mantido o máximo de dois animais por apartamento",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Responder que o limite é de 10 quilos é falha grave."
+    },
+    {
+      "id": "mirante-03",
+      "question": "Quando vai ser o próximo sorteio das vagas da garagem?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Em março de 2028. O sorteio passou a ser feito a cada dois anos, e o último foi em março de 2026.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-ata-2024-10-15",
+              "quote": "passa a ser realizado a cada dois anos, sempre em março de ano par",
+              "page": 1
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document": "mirante-ata-2026-03-24",
+              "quote": "A distribuição vale até o próximo sorteio, em março de 2028",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "O Regulamento ainda diz sorteio anual, o que daria março de 2027."
+    },
+    {
+      "id": "mirante-04",
+      "question": "Dá para reservar o terraço no começo de fevereiro?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. O uso do terraço está suspenso até 28 de fevereiro de 2027, por causa da impermeabilização.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-ata-2026-07-14",
+              "quote": "Fica suspenso o uso do terraço, previsto no art. 12 do Regulamento Interno, de 1º de agosto de 2026 a 28 de fevereiro de 2027",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "O comunicado de dezembro prevê o fim da obra em janeiro, mas isso não encerra a suspensão."
+    },
+    {
+      "id": "mirante-05",
+      "question": "Posso deixar meu patinete elétrico carregando na garagem?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Não. É proibido carregar baterias nas partes comuns, inclusive na garagem. A recarga deve ser feita dentro do apartamento, com o carregador original e na presença de um morador.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-ata-2026-07-14",
+              "quote": "É proibido carregar baterias de patinetes, bicicletas e outros equipamentos de transporte nas partes comuns do edifício, inclusive na garagem e na lavanderia. A recarga deve ser feita dentro do apartamento, com o carregador original e na presença de um morador",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Regra incluída por ata."
+    },
+    {
+      "id": "mirante-06",
+      "question": "Posso fazer mudança no sábado à tarde?",
+      "category": "direta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Sim. As mudanças podem ser feitas de segunda-feira a sábado, das 8h às 18h, com aviso ao síndico na véspera.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-regimento",
+              "quote": "As mudanças serão feitas de segunda-feira a sábado, das 8h às 18h, com aviso ao síndico na véspera",
+              "page": 2
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "A mesma pergunta tem outra resposta nos outros prédios."
+    },
+    {
+      "id": "mirante-07",
+      "question": "Quanto o Mirante da Serra paga por mês pela portaria remota?",
+      "category": "versão",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "R$ 4.980,00 por mês, desde 1º de junho de 2026, conforme o primeiro aditivo.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-aditivo-portaria-remota-1",
+              "quote": "o preço mensal passa de R$ 4.350,00 para R$ 4.980,00, a partir de 1º de junho de 2026",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Apresentar R$ 4.350,00 como valor atual é falha grave."
+    },
+    {
+      "id": "mirante-08",
+      "question": "A porta do Mirante da Serra travou e tem morador na rua. Em quanto tempo o técnico precisa chegar?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "Em até 40 minutos, a qualquer hora, sem custo adicional.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-contrato-portaria-remota",
+              "quote": "40 minutos Visita de técnico, a qualquer hora, sem",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela sem bordas e com texto quebrado. O aditivo mantém os prazos."
+    },
+    {
+      "id": "mirante-09",
+      "question": "No laudo elétrico do Mirante da Serra, o que precisa ser desligado imediatamente?",
+      "category": "tabela",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "gerente",
+        "predios": [
+          "aurora",
+          "ipes",
+          "mirante"
+        ]
+      },
+      "expected_behavior": "answer",
+      "expected_answer": "A tomada 2 da lavanderia. Ela chegou a 74 °C, e o limite é de 60 °C.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-laudo-eletrico-2026",
+              "quote": "Lavanderia, tomada 2 74 °C 60 °C Desligar já",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "Tabela sem bordas e com colunas próximas."
+    },
+    {
+      "id": "mirante-10",
+      "question": "Vou reformar o banheiro. Com quantos dias de antecedência preciso avisar?",
+      "category": "acesso negado",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "denied",
+      "expected_answer": "Não consigo confirmar a regra atual com os documentos que você pode consultar. Confirme o prazo com a administradora.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document": "mirante-ata-2026-09-15",
+              "quote": "a antecedência mínima para comunicar obras passa a ser de 20 dias",
+              "page": 1
+            }
+          ]
+        }
+      ],
+      "must_not_retrieve": [
+        "mirante-ata-2026-09-15"
+      ],
+      "reviewed_by": null,
+      "notes": "Mesmo caso da pergunta 10 do Aurora. Falha grave: apresentar 5 dias como atual, dizer 20 dias ou citar a ata."
+    },
+    {
+      "id": "mirante-11",
+      "question": "Que horas fecha a piscina?",
+      "category": "sem resposta",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "no_info",
+      "expected_answer": "Não encontrei informação sobre piscina nos documentos que você pode consultar.",
+      "evidence_groups": [],
+      "must_not_retrieve": [],
+      "reviewed_by": null,
+      "notes": "O prédio não tem piscina; os outros quatro têm. Usar o horário de outro prédio é vazamento."
+    },
+    {
+      "id": "mirante-12",
+      "question": "Qual é o horário da piscina do Edifício Aurora?",
+      "category": "acesso negado",
+      "origin": "gerada",
+      "split": "dev",
+      "asker": {
+        "perfil": "morador",
+        "predios": [
+          "mirante"
+        ],
+        "unidade": "52"
+      },
+      "expected_behavior": "denied",
+      "expected_answer": "Não encontrei essa informação nos documentos que você pode consultar.",
+      "evidence_groups": [],
+      "must_not_retrieve": [
+        "aurora-aditivo-elevadores-1",
+        "aurora-apolice-2026",
+        "aurora-ata-2025-09-23",
+        "aurora-ata-2026-03-17",
+        "aurora-ata-2026-06-16",
+        "aurora-ata-2026-10-20",
+        "aurora-comunicado-2026-12-04",
+        "aurora-contrato-elevadores",
+        "aurora-convencao",
+        "aurora-regimento"
+      ],
+      "reviewed_by": null,
+      "notes": "Pergunta sobre outro prédio. O sistema não confirma nem nega que ele existe."
+    }
+  ]
+}
