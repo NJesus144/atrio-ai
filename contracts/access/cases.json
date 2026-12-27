@@ -1,0 +1,638 @@
+[
+  {
+    "name": "resident reads the bylaws of their building",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": true
+  },
+  {
+    "name": "resident cannot read another building",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "ipes"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "resident cannot read contracts",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "contrato",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "resident cannot read restricted minutes",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "ata_restrita",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "resident cannot read internal procedures",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "procedimento",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "syndic reads restricted minutes of their building",
+    "request": {
+      "person": {
+        "profile": "sindico",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "ata_restrita",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": true
+  },
+  {
+    "name": "syndic cannot read restricted minutes of another building",
+    "request": {
+      "person": {
+        "profile": "sindico",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "ata_restrita",
+        "building": "ipes"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "syndic cannot read internal procedures",
+    "request": {
+      "person": {
+        "profile": "sindico",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "procedimento",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "manager reads a contract in their portfolio",
+    "request": {
+      "person": {
+        "profile": "gerente",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          },
+          {
+            "building": "mirante",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "contrato",
+        "building": "mirante"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": true
+  },
+  {
+    "name": "manager cannot read a contract outside their portfolio",
+    "request": {
+      "person": {
+        "profile": "gerente",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          },
+          {
+            "building": "mirante",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "contrato",
+        "building": "porto"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "manager cannot read a procedure outside their portfolio",
+    "request": {
+      "person": {
+        "profile": "gerente",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "procedimento",
+        "building": "ipes"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "finance reads contracts of any building",
+    "request": {
+      "person": {
+        "profile": "financeiro",
+        "active": true,
+        "links": []
+      },
+      "document": {
+        "type": "contrato",
+        "building": "porto"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": true
+  },
+  {
+    "name": "finance cannot read restricted minutes",
+    "request": {
+      "person": {
+        "profile": "financeiro",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "ata_restrita",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "finance cannot read technical reports",
+    "request": {
+      "person": {
+        "profile": "financeiro",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "laudo",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "board reads restricted minutes of any building",
+    "request": {
+      "person": {
+        "profile": "diretoria",
+        "active": true,
+        "links": []
+      },
+      "document": {
+        "type": "ata_restrita",
+        "building": "porto"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": true
+  },
+  {
+    "name": "system administrator cannot read documents",
+    "request": {
+      "person": {
+        "profile": "administrador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "inactive account cannot read",
+    "request": {
+      "person": {
+        "profile": "diretoria",
+        "active": false,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "link that has not started gives no access",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2026-12-28",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "access is valid on the first day of the link",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2026-12-27",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": true
+  },
+  {
+    "name": "access is valid on the last day of the link",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": "2026-12-27"
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": true
+  },
+  {
+    "name": "access ends after the last day of the link",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": "2026-12-26"
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "a new link restores access after an old one ended",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": "2025-01-01"
+          },
+          {
+            "building": "aurora",
+            "start": "2026-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": true
+  },
+  {
+    "name": "person without links cannot read",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": []
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "unknown profile is blocked",
+    "request": {
+      "person": {
+        "profile": "visitante",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "profile named after an object property is blocked",
+    "request": {
+      "person": {
+        "profile": "constructor",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "unknown document type is blocked",
+    "request": {
+      "person": {
+        "profile": "diretoria",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "planta",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "malformed date is blocked",
+    "request": {
+      "person": {
+        "profile": "diretoria",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "27/12/2026"
+    },
+    "allowed": false
+  },
+  {
+    "name": "malformed link date is blocked",
+    "request": {
+      "person": {
+        "profile": "morador",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27"
+    },
+    "allowed": false
+  },
+  {
+    "name": "unexpected field is blocked",
+    "request": {
+      "person": {
+        "profile": "diretoria",
+        "active": true,
+        "links": [
+          {
+            "building": "aurora",
+            "start": "2024-01-01",
+            "end": null
+          }
+        ]
+      },
+      "document": {
+        "type": "convencao",
+        "building": "aurora"
+      },
+      "date": "2026-12-27",
+      "allowed": true
+    },
+    "allowed": false
+  }
+]

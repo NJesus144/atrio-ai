@@ -1,0 +1,73 @@
+{
+  "profiles": {
+    "gerente": {
+      "buildings": "linked",
+      "document_types": [
+        "convencao",
+        "regimento",
+        "comunicado",
+        "ata",
+        "ata_restrita",
+        "contrato",
+        "aditivo",
+        "laudo",
+        "apolice",
+        "procedimento"
+      ]
+    },
+    "financeiro": {
+      "buildings": "all",
+      "document_types": [
+        "convencao",
+        "regimento",
+        "comunicado",
+        "ata",
+        "contrato",
+        "aditivo",
+        "procedimento"
+      ]
+    },
+    "sindico": {
+      "buildings": "linked",
+      "document_types": [
+        "convencao",
+        "regimento",
+        "comunicado",
+        "ata",
+        "ata_restrita",
+        "contrato",
+        "aditivo",
+        "laudo",
+        "apolice"
+      ]
+    },
+    "morador": {
+      "buildings": "linked",
+      "document_types": [
+        "convencao",
+        "regimento",
+        "comunicado",
+        "ata"
+      ]
+    },
+    "diretoria": {
+      "buildings": "all",
+      "document_types": [
+        "convencao",
+        "regimento",
+        "comunicado",
+        "ata",
+        "ata_restrita",
+        "contrato",
+        "aditivo",
+        "laudo",
+        "apolice",
+        "procedimento"
+      ]
+    },
+    "administrador": {
+      "buildings": "none",
+      "document_types": []
+    }
+  }
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "name": "technical event",
+    "value": {
+      "trace_id": "3f2b8c1e-0a4d-4c6b-9e7f-5d1a2b3c4d5e",
+      "stage": "retrieval",
+      "result": "ok",
+      "duration_ms": 12.5
+    },
+    "valid": true
+  },
+  {
+    "name": "error with a code",
+    "value": {
+      "trace_id": "3f2b8c1e-0a4d-4c6b-9e7f-5d1a2b3c4d5e",
+      "stage": "retrieval",
+      "result": "error",
+      "error_code": "MODELO_LENTO"
+    },
+    "valid": true
+  },
+  {
+    "name": "question text in its own field",
+    "value": {
+      "trace_id": "3f2b8c1e-0a4d-4c6b-9e7f-5d1a2b3c4d5e",
+      "stage": "retrieval",
+      "result": "ok",
+      "question": "Meu CPF aparece aqui?"
+    },
+    "valid": false
+  },
+  {
+    "name": "question text inside an allowed field",
+    "value": {
+      "trace_id": "3f2b8c1e-0a4d-4c6b-9e7f-5d1a2b3c4d5e",
+      "stage": "Qual é a multa?",
+      "result": "ok"
+    },
+    "valid": false
+  },
+  {
+    "name": "message inside the error code",
+    "value": {
+      "trace_id": "3f2b8c1e-0a4d-4c6b-9e7f-5d1a2b3c4d5e",
+      "stage": "retrieval",
+      "result": "ok",
+      "error_code": "Falha ao ler a ata"
+    },
+    "valid": false
+  },
+  {
+    "name": "event without a trace id",
+    "value": {
+      "stage": "retrieval",
+      "result": "ok"
+    },
+    "valid": false
+  }
+]
