@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "kinds": ["ingestion", "retrieval", "generation", "api", "ui", "infra", "manual"],
+  "agents": { "implementer": "atrio-implementer", "reviewer": "atrio-reviewer" },
+  "protected": [
+    ".claude",
+    "CLAUDE.md",
+    "corpus",
+    "eval/golden",
+    "eval/criteria.json",
+    "infra/base",
+    "scripts/checks"
+  ],
+  "isolated": ["infra"],
+  "requires": ["corpus/tools/check_corpus.py", "eval/golden", "scripts/checks/scan_secrets.py", "scripts/checks/check_terraform.sh"],
+  "removeEnv": ["AWS_*", "ANTHROPIC_*", "LANGFUSE_*", "TF_VAR_*"],
+  "env": {
+    "AWS_CONFIG_FILE": "/dev/null",
+    "AWS_SHARED_CREDENTIALS_FILE": "/dev/null",
+    "AWS_EC2_METADATA_DISABLED": "true"
+  },
+  "checks": [
+    { "label": "secrets", "command": "python3 scripts/checks/scan_secrets.py" },
+    { "label": "corpus", "command": "uv run -q corpus/tools/check_corpus.py --self-test" },
+    { "label": "terraform", "command": "scripts/checks/check_terraform.sh" }
+  ]
+}

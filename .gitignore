@@ -10,3 +10,4 @@
 infra/fase0/pacotes/
 __pycache__/
 .pytest_cache/
+.nb/
