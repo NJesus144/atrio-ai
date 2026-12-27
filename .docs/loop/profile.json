@@ -5,6 +5,7 @@
   "protected": [
     ".claude",
     "CLAUDE.md",
+    "contracts/access",
     "corpus",
     "eval/golden",
     "eval/criteria.json",
@@ -12,7 +13,7 @@
     "scripts/checks"
   ],
   "isolated": ["infra"],
-  "requires": ["corpus/tools/check_corpus.py", "eval/golden", "scripts/checks/scan_secrets.py", "scripts/checks/check_terraform.sh"],
+  "requires": ["corpus/tools/check_corpus.py", "eval/golden", "scripts/checks/scan_secrets.py", "scripts/checks/check_terraform.sh", "scripts/checks/check_services.sh", "contracts/access"],
   "removeEnv": ["AWS_*", "ANTHROPIC_*", "LANGFUSE_*", "TF_VAR_*"],
   "env": {
     "AWS_CONFIG_FILE": "/dev/null",
@@ -22,6 +23,8 @@
   "checks": [
     { "label": "secrets", "command": "python3 scripts/checks/scan_secrets.py" },
     { "label": "corpus", "command": "uv run -q corpus/tools/check_corpus.py --self-test" },
-    { "label": "terraform", "command": "scripts/checks/check_terraform.sh" }
+    { "label": "terraform", "command": "scripts/checks/check_terraform.sh" },
+    { "label": "worker", "command": "scripts/checks/check_services.sh worker" },
+    { "label": "api", "command": "scripts/checks/check_services.sh api" }
   ]
 }
