@@ -254,6 +254,14 @@ data "aws_iam_policy_document" "aplicar" {
     }
   }
 
+  # A AWS cria a interface de rede da Lambda sem a etiqueta do projeto, então
+  # o limite aqui é a conta e a região. A AWS recusa apagar uma interface em uso.
+  statement {
+    sid       = "ApagarInterfaceDeRedeSolta"
+    actions   = ["ec2:DeleteNetworkInterface"]
+    resources = ["arn:aws:ec2:${var.regiao}:${local.conta}:network-interface/*"]
+  }
+
   # Toda role criada pela pipeline nasce com o limite abaixo.
   statement {
     sid = "CriarRolesComLimite"
