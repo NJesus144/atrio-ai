@@ -9,6 +9,6 @@ Assistente que responde perguntas usando documentos e planilhas de uma administr
 | Pasta | O que contém | Quem aplica |
 |---|---|---|
 | `infra/base` | Login do GitHub na AWS, permissões, estado do Terraform e alerta de gasto | Uma pessoa, pelo terminal |
-| `infra/fase0` | Testes temporários da arquitetura (ainda não criada) | Pipeline, após aprovação |
+| `infra/fase0` | Testes temporários da arquitetura, apagados no final | Pipeline, após aprovação |
 
 A pipeline usa acesso temporário, sem chave da AWS guardada no GitHub. Ela calcula o plano na `main`, espera a aprovação no ambiente `aws` e aplica exatamente o plano aprovado. Pull requests não acessam a AWS.
