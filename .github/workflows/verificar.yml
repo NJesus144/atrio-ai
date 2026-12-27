@@ -1,0 +1,35 @@
+# Confere os arquivos em todo pull request. Não acessa a AWS.
+name: Verificar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call: # a infraestrutura só é planejada se esta verificação passar
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+
+      - name: Formatação
+        run: terraform fmt -check -recursive infra
+
+      - name: Validação
+        run: |
+          for pasta in infra/*/; do
+            echo "== $pasta"
+            terraform -chdir="$pasta" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$pasta" validate
+          done

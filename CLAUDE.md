@@ -1,0 +1,15 @@
+# Átrio AI
+
+Assistente de documentos e dados para administradoras de condomínios.
+
+## AWS
+
+- Não crie, altere nem apague recursos pelo terminal. Escreva Terraform; uma pessoa aprova no GitHub e a pipeline aplica.
+- `infra/base` é aplicada só por uma pessoa. Mudanças nas permissões entram ali.
+- Leitura na AWS só com acesso temporário liberado pela pessoa.
+- Todo recurso tem nome iniciado por `atrio-` e a etiqueta `Projeto = atrio-ai`.
+- Antes de propor um recurso, informe o custo parado e o custo por uso.
+
+## Repositório público
+
+Nenhum segredo, número de conta da AWS, e-mail ou dado pessoal em arquivos, commits ou registros.

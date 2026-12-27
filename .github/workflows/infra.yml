@@ -1,0 +1,148 @@
+# Planeja, espera a aprovação e aplica exatamente o plano aprovado.
+# Só roda a partir da main. A aprovação fica no ambiente "aws" do GitHub.
+name: Infraestrutura
+
+on:
+  push:
+    branches: [main]
+    paths: ["infra/fase0/**"]
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: O que fazer com os recursos da fase 0
+        type: choice
+        options: [aplicar, apagar]
+        default: aplicar
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+  PASTA: infra/fase0
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_VAR_limite_app_arn: ${{ secrets.AWS_LIMITE_APP }}
+
+jobs:
+  verificar:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/verificar.yml
+
+  plano:
+    needs: verificar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    outputs:
+      mudou: ${{ steps.plano.outputs.mudou }}
+      arquivo: ${{ steps.guardar.outputs.arquivo }}
+      sha256: ${{ steps.guardar.outputs.sha256 }}
+    steps:
+      # Sem revisor obrigatório, o GitHub aplicaria sem perguntar a ninguém.
+      - name: Exigir aprovação humana configurada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/aws" > ambiente.json
+          jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0)' ambiente.json > /dev/null \
+            || { echo "::error::O ambiente aws não tem revisor obrigatório."; exit 1; }
+          jq -e '.deployment_branch_policy != null' ambiente.json > /dev/null \
+            || { echo "::error::O ambiente aws aceita qualquer branch."; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_PLANO }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Preparar
+        env:
+          BUCKET: ${{ secrets.TF_BUCKET_ESTADO }}
+        run: terraform -chdir="$PASTA" init -lockfile=readonly -backend-config="bucket=$BUCKET"
+
+      # Sem trava porque este acesso só lê o estado. As execuções não rodam
+      # juntas, a aplicação usa a trava, e o Terraform recusa um plano
+      # calculado sobre um estado que mudou depois.
+      - name: Planejar
+        id: plano
+        env:
+          ACAO: ${{ inputs.acao || 'aplicar' }}
+        run: |
+          extra=()
+          if [ "$ACAO" = "apagar" ]; then extra=(-destroy); fi
+          codigo=0
+          terraform -chdir="$PASTA" plan -lock=false -detailed-exitcode -out=mudanca.tfplan "${extra[@]}" || codigo=$?
+          case "$codigo" in
+            0) echo "mudou=nao" >> "$GITHUB_OUTPUT" ;;
+            2) echo "mudou=sim" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$codigo" ;;
+          esac
+
+      # O plano vai para o bucket privado: arquivos do GitHub Actions em
+      # repositório público podem ser baixados por qualquer pessoa.
+      - name: Guardar o plano
+        id: guardar
+        if: steps.plano.outputs.mudou == 'sim'
+        env:
+          BUCKET: ${{ secrets.TF_BUCKET_ESTADO }}
+        run: |
+          arquivo="planos/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tfplan"
+          aws s3 cp --only-show-errors "$PASTA/mudanca.tfplan" "s3://$BUCKET/$arquivo"
+          echo "arquivo=$arquivo" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$PASTA/mudanca.tfplan" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  aplicar:
+    needs: plano
+    if: needs.plano.outputs.mudou == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: aws
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_APLICAR }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Buscar e conferir o plano aprovado
+        env:
+          BUCKET: ${{ secrets.TF_BUCKET_ESTADO }}
+          ARQUIVO: ${{ needs.plano.outputs.arquivo }}
+          SHA256: ${{ needs.plano.outputs.sha256 }}
+        run: |
+          terraform -chdir="$PASTA" init -lockfile=readonly -backend-config="bucket=$BUCKET"
+          aws s3 cp --only-show-errors "s3://$BUCKET/$ARQUIVO" "$PASTA/mudanca.tfplan"
+          echo "$SHA256  $PASTA/mudanca.tfplan" | sha256sum --check
+
+      - name: Aplicar
+        run: terraform -chdir="$PASTA" apply mudanca.tfplan
