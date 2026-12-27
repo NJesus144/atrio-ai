@@ -2,7 +2,23 @@
 
 Assistente que responde perguntas usando documentos e planilhas de uma administradora de condomínios, com citação da fonte e acesso por pessoa.
 
-**Situação:** em construção. Nesta etapa existe só a base da infraestrutura.
+**Situação:** em construção. Existem a base da infraestrutura, os documentos, as perguntas com gabarito e a base do código. O sistema ainda não responde perguntas.
+
+## Código
+
+| Pasta | O que contém |
+|---|---|
+| `services/api` | API em TypeScript |
+| `services/worker` | Ingestão e perguntas, em Python |
+| `contracts` | Regras e formatos usados pelos dois |
+| `corpus` e `eval` | Documentos fictícios e perguntas com gabarito |
+
+Para conferir cada parte, sem acessar a AWS nem serviço pago:
+
+```bash
+scripts/checks/check_services.sh worker
+scripts/checks/check_services.sh api
+```
 
 ## Infraestrutura
 
