@@ -10,6 +10,13 @@ Assistente de documentos e dados para administradoras de condomínios.
 - Todo recurso tem nome iniciado por `atrio-` e a etiqueta `Projeto = atrio-ai`.
 - Antes de propor um recurso, informe o custo parado e o custo por uso.
 
+## Código
+
+- Em inglês: branches, commits, arquivos, pastas, funções, variáveis e testes.
+- Em português: textos vistos pelo usuário, documentos do projeto e o conteúdo de `corpus/` e `eval/`.
+- Comente só o estritamente necessário: um motivo que o código não mostra. Comentário pode ser em português.
+- Commits: `type(scope): what changes`, no imperativo.
+
 ## Repositório público
 
 Nenhum segredo, número de conta da AWS, e-mail ou dado pessoal em arquivos, commits ou registros.
