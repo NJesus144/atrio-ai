@@ -43,7 +43,6 @@ jobs:
       contents: read
       id-token: write
     outputs:
-      mudou: ${{ steps.plano.outputs.mudou }}
       arquivo: ${{ steps.guardar.outputs.arquivo }}
       sha256: ${{ steps.guardar.outputs.sha256 }}
     steps:
@@ -73,6 +72,13 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
           mask-aws-account-id: true
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Montar os pacotes das Lambdas
+        run: python "$PASTA/montar.py"
+
       - name: Preparar
         env:
           BUCKET: ${{ secrets.TF_BUCKET_ESTADO }}
@@ -82,38 +88,34 @@ jobs:
       # juntas, a aplicação usa a trava, e o Terraform recusa um plano
       # calculado sobre um estado que mudou depois.
       - name: Planejar
-        id: plano
         env:
           ACAO: ${{ inputs.acao || 'aplicar' }}
         run: |
           extra=()
           if [ "$ACAO" = "apagar" ]; then extra=(-destroy); fi
-          codigo=0
-          terraform -chdir="$PASTA" plan -lock=false -detailed-exitcode -out=mudanca.tfplan "${extra[@]}" || codigo=$?
-          case "$codigo" in
-            0) echo "mudou=nao" >> "$GITHUB_OUTPUT" ;;
-            2) echo "mudou=sim" >> "$GITHUB_OUTPUT" ;;
-            *) exit "$codigo" ;;
-          esac
+          terraform -chdir="$PASTA" plan -lock=false -out=mudanca.tfplan "${extra[@]}"
+
+      - name: Mostrar a lista simples
+        run: terraform -chdir="$PASTA" show -json mudanca.tfplan | python "$PASTA/resumo.py" >> "$GITHUB_STEP_SUMMARY"
 
       # O plano vai para o bucket privado: arquivos do GitHub Actions em
       # repositório público podem ser baixados por qualquer pessoa.
+      # Os pacotes vão junto, para o código aplicado ser o mesmo do plano.
       - name: Guardar o plano
         id: guardar
-        if: steps.plano.outputs.mudou == 'sim'
         env:
           BUCKET: ${{ secrets.TF_BUCKET_ESTADO }}
         run: |
-          arquivo="planos/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tfplan"
-          aws s3 cp --only-show-errors "$PASTA/mudanca.tfplan" "s3://$BUCKET/$arquivo"
+          arquivo="planos/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
+          tar -czf plano.tar.gz -C "$PASTA" mudanca.tfplan pacotes
+          aws s3 cp --only-show-errors plano.tar.gz "s3://$BUCKET/$arquivo"
           echo "arquivo=$arquivo" >> "$GITHUB_OUTPUT"
-          echo "sha256=$(sha256sum "$PASTA/mudanca.tfplan" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum plano.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
   aplicar:
     needs: plano
-    if: needs.plano.outputs.mudou == 'sim'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 110
     environment: aws
     permissions:
       contents: read
@@ -141,8 +143,20 @@ jobs:
           SHA256: ${{ needs.plano.outputs.sha256 }}
         run: |
           terraform -chdir="$PASTA" init -lockfile=readonly -backend-config="bucket=$BUCKET"
-          aws s3 cp --only-show-errors "s3://$BUCKET/$ARQUIVO" "$PASTA/mudanca.tfplan"
-          echo "$SHA256  $PASTA/mudanca.tfplan" | sha256sum --check
+          aws s3 cp --only-show-errors "s3://$BUCKET/$ARQUIVO" plano.tar.gz
+          echo "$SHA256  plano.tar.gz" | sha256sum --check
+          tar -xzf plano.tar.gz -C "$PASTA"
 
       - name: Aplicar
         run: terraform -chdir="$PASTA" apply mudanca.tfplan
+
+      - if: inputs.acao != 'apagar'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Rodar os testes na AWS
+        if: inputs.acao != 'apagar'
+        run: |
+          python -m pip install --quiet boto3==1.45.8
+          python "$PASTA/testes/na_aws.py"

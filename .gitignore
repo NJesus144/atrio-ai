@@ -7,3 +7,6 @@
 .env
 .env.*
 .claude/settings.local.json
+infra/fase0/pacotes/
+__pycache__/
+.pytest_cache/

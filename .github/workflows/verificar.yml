@@ -23,6 +23,18 @@ jobs:
         with:
           terraform_version: 1.17.3
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Testes sem AWS
+        run: |
+          python -m pip install --quiet duckdb==2.0.1 pytest==9.2.0
+          python -m pytest -q infra/fase0/testes/test_local.py
+
+      - name: Montar os pacotes das Lambdas
+        run: python infra/fase0/montar.py
+
       - name: Formatação
         run: terraform fmt -check -recursive infra
 

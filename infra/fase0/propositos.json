@@ -1,0 +1,14 @@
+{
+  "aws_vpc.isolada": "Rede sem saída para a internet",
+  "aws_subnet.isolada": "Pedaço da rede onde a Lambda SQL roda",
+  "aws_security_group.isolada": "Firewall que recusa toda entrada e saída",
+  "aws_cloudwatch_log_group.lambda[\"sql\"]": "Registros da Lambda SQL, por 7 dias",
+  "aws_cloudwatch_log_group.lambda[\"visita\"]": "Registros da Lambda de visitas, por 7 dias",
+  "aws_iam_role.lambda[\"sql\"]": "Identidade da Lambda SQL",
+  "aws_iam_role.lambda[\"visita\"]": "Identidade da Lambda de visitas",
+  "aws_iam_role_policy.sql": "Permite só gravar registros e usar a rede; nenhum acesso a dados",
+  "aws_iam_role_policy.visita": "Permite gravar registros e usar só a tabela de teste",
+  "aws_lambda_function.sql": "Executa o SQL de teste com DuckDB",
+  "aws_lambda_function.visita": "Emite e confere a identidade de cada visita",
+  "aws_dynamodb_table.visitas": "Guarda as visitas de teste"
+}
