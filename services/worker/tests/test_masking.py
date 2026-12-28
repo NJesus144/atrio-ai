@@ -88,6 +88,40 @@ def test_masks_eleven_digits_split_between_lines(where: str) -> None:
     assert "678900" not in stored(masked)
 
 
+@pytest.mark.parametrize("where", SPLITS)
+def test_masks_a_mobile_without_area_code_split_after_the_hyphen(where: str) -> None:
+    masked = mask_document(SPLITS[where]("98888-", "7777"))
+    assert masked.counts == Counter({"[telefone]": 1})
+    kept = stored(masked)
+    assert "98888" not in kept and "7777" not in kept
+
+
+@pytest.mark.parametrize("where", ["lines", "blocks", "pages", "cell"])
+def test_masks_a_mobile_without_area_code_split_before_the_hyphen(where: str) -> None:
+    masked = mask_document(SPLITS[where]("98888", "-7777"))
+    assert masked.counts == Counter({"[telefone]": 1})
+    kept = stored(masked)
+    assert "98888" not in kept and "7777" not in kept
+
+
+def test_masks_a_mobile_without_area_code_split_at_any_point_when_it_fills_the_cell() -> None:
+    for at in range(1, len("98888-7777")):
+        rows = [["Nome", "Celular"], ["Ana", f"{'98888-7777'[:at]} {'98888-7777'[at:]}"]]
+        masked = mask_document(document(grid(rows)))
+        assert masked.document.blocks[0].rows[1] == ("Ana", "[telefone]"), at
+
+
+@pytest.mark.parametrize("where", ["row", "column", "table pages", "table and text", "text and table"])
+@pytest.mark.parametrize("area_code", ["(11)", "+55 11"])
+def test_an_area_code_in_another_cell_belongs_to_the_mobile(where: str, area_code: str) -> None:
+    masked = mask_document(SPLITS[where](area_code, "98888-7777"))
+    assert masked.counts == Counter({"[telefone]": 1})
+    kept = stored(masked)
+    assert "98888" not in kept
+    # Na mesma linha, um número curto ao lado pode ser o da unidade e fica.
+    assert (area_code in kept) == (where == "row" and area_code == "(11)")
+
+
 def test_masks_an_email_split_in_three_lines() -> None:
     masked = mask_document(document(grid([["Contato"], ["ana.lima@ex ample.c om"]])))
     assert masked.document.blocks[0].rows[1] == ("[e-mail]",)
@@ -101,7 +135,20 @@ ORDINARY = [
     grid([["Início", "Taxa"], ["01/02/2026", "R$ 4.350,00"], ["28/02/2026", "R$ 1.980,00"]]),
     text("Apólice 0026.114.000873, CNPJ 12.345.678/0001-90, em 27/12/2026 às 10:30."),
     text("Siga @atrio.example"),
+    grid([["Anterior", "Ajuste", "Atual"], ["95000", "-", "1200"], ["95120", "-1310", "9"]]),
+    grid([["Saldo"], ["95000"], ["-1200"], ["-"], ["1310"]]),
+    grid([["Andar", "Faixa"], ["9", "5000-6000"], ["98", "123-2026"]]),
+    grid([["Item"], ["9"], ["2025-2026"], ["9"], ["3333-4444"]]),
+    grid([["CEP", "Número"], ["90010-150", "3"], ["Rua A, 90010-150 3", "98765-4"], ["", "100"]]),
+    text("CEP 90010-150 3 andares, item 9 2025-2026, conta 98765-4 100 reais", breaks=(13, 31, 56)),
 ]
+
+
+def test_numbers_of_neighbour_blocks_do_not_become_a_mobile() -> None:
+    values = ["CEP 90010-150", "3 blocos", "Artigo 9", "2025-2026", "Conta 98765-4", "100 reais"]
+    masked = mask_document(document(*map(text, values)))
+    assert masked.counts.total() == 0
+    assert [block.text for block in masked.document.blocks] == values
 
 
 @pytest.mark.parametrize("block", ORDINARY, ids=range(len(ORDINARY)))
