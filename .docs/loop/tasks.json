@@ -123,6 +123,23 @@
         "QUANDO os 50 PDFs são lidos, ENTÃO as 15 tabelas continuam iguais e sem dúvida",
         "QUANDO a tabela recebe a marca, ENTÃO o texto lido não muda, o documento é liberado e o relatório mostra a tabela com o motivo"
       ]
+    },
+    {
+      "id": "08-mask-mobile-without-area-code",
+      "title": "Mascarar celular sem DDD",
+      "kind": "ingestion",
+      "risk": "high",
+      "dependsOn": [
+        "07-flag-split-words"
+      ],
+      "prompt": ".docs/prompts/08-mask-mobile-without-area-code.md",
+      "acceptance": [
+        "QUANDO um texto traz celular sem DDD com hífen, como 98888-7777, ENTÃO a API e o worker o trocam por [telefone], com a mesma regra de contracts/privacy",
+        "QUANDO o número com essa forma faz parte de data, valor, CNPJ, CEP, apólice ou contrato, ENTÃO ele continua como está",
+        "QUANDO o texto traz fixo sem DDD, como 3333-4444, ou um período, como 2025-2026, ENTÃO ele continua como está",
+        "QUANDO o celular tem DDD, ENTÃO o resultado é o mesmo de antes, com uma só marca",
+        "QUANDO os 50 PDFs são processados, ENTÃO os trechos e as contagens da máscara são iguais aos de antes"
+      ]
     }
   ]
 }
