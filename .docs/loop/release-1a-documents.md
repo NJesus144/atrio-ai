@@ -23,6 +23,13 @@ Código final verificado: secrets, corpus, terraform, worker e api passaram.
   - 452fab4 feat(ingestion): mask documents, including data split between lines, cells and pages
   - 5d1010e feat(ingestion): publish, replace and delete documents
   - 3a200b6 feat(ingestion): add local command with a quality report
+- **06-allow-resubmission** Permitir reenvio depois da remoção — 1 revisão(ões), 0 falha(s) na verificação
+  - c8255d8 feat(ingestion): allow resubmission after a deletion is fully purged
+- **07-flag-split-words** Avisar palavra partida em tabelas com bordas — 3 revisão(ões), 0 falha(s) na verificação
+  - aff9cba feat(ingestion): flag split words in bordered tables
+- **08-mask-mobile-without-area-code** Mascarar celular sem DDD — 2 revisão(ões), 0 falha(s) na verificação
+  - cae1cb0 feat(privacy): mask mobile numbers without area code
+  - dbd468b feat(ingestion): mask split mobile numbers without area code and keep neighbour values
 
 ## Não entregues
 Nenhuma.
@@ -30,6 +37,8 @@ Nenhuma.
 ## Leia o código antes do merge
 - **03-mask-personal-data** Mascarar dados pessoais (risco alto)
 - **05-publish-and-delete** Liberar e excluir documentos (risco alto)
+- **06-allow-resubmission** Permitir reenvio depois da remoção (risco alto)
+- **08-mask-mobile-without-area-code** Mascarar celular sem DDD (risco alto)
 
 ## Teste no app
 ### Ler os PDFs
@@ -73,3 +82,23 @@ Nenhuma.
 - [ ] QUANDO um documento é excluído, ENTÃO some das leituras na hora e não volta depois de restaurar uma cópia antiga
 - [ ] QUANDO passam 30 dias da exclusão, ENTÃO todas as versões, textos e trechos são apagados; antes disso, a exclusão pode ser desfeita
 - [ ] QUANDO as atas restritas são liberadas, ENTÃO nenhum CPF, telefone ou e-mail aparece em trechos, blocos, relatório ou registros
+
+### Permitir reenvio depois da remoção
+- [ ] QUANDO um documento excluído é reenviado antes da remoção definitiva, ENTÃO fica bloqueado, também com outro nome no mesmo prédio
+- [ ] QUANDO é reenviado depois da remoção definitiva, ENTÃO entra como documento novo, só com o tipo e o acesso do novo envio
+- [ ] QUANDO a remoção falha no meio, ENTÃO o reenvio continua bloqueado até ela terminar
+- [ ] QUANDO uma cópia antiga é restaurada depois do reenvio, ENTÃO nada do documento excluído volta, e o documento novo continua no ar
+- [ ] QUANDO o documento reenviado é excluído de novo, ENTÃO some na hora, e os 30 dias contam da nova exclusão
+
+### Avisar palavra partida em tabelas com bordas
+- [ ] QUANDO uma palavra, data ou código maior que a coluna é quebrado em duas linhas da célula, ENTÃO a tabela com bordas recebe a marca com o motivo, no cabeçalho e nas linhas
+- [ ] QUANDO a célula quebra entre palavras e sobra espaço na coluna, ENTÃO a tabela não ganha marca
+- [ ] QUANDO os 50 PDFs são lidos, ENTÃO as 15 tabelas continuam iguais e sem dúvida
+- [ ] QUANDO a tabela recebe a marca, ENTÃO o texto lido não muda, o documento é liberado e o relatório mostra a tabela com o motivo
+
+### Mascarar celular sem DDD
+- [ ] QUANDO um texto traz celular sem DDD com hífen, como 98888-7777, ENTÃO a API e o worker o trocam por [telefone], com a mesma regra de contracts/privacy
+- [ ] QUANDO o número com essa forma faz parte de data, valor, CNPJ, CEP, apólice ou contrato, ENTÃO ele continua como está
+- [ ] QUANDO o texto traz fixo sem DDD, como 3333-4444, ou um período, como 2025-2026, ENTÃO ele continua como está
+- [ ] QUANDO o celular tem DDD, ENTÃO o resultado é o mesmo de antes, com uma só marca
+- [ ] QUANDO os 50 PDFs são processados, ENTÃO os trechos e as contagens da máscara são iguais aos de antes
