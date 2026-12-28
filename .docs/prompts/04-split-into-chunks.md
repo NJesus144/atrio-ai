@@ -25,6 +25,12 @@ Decidido em 28/12/2026, depois de 3 revisões:
 
 **Limite aceito:** quando a primeira frase do parágrafo é curta e a seguinte tem quase o tamanho do limite, a segunda pode ser cortada entre palavras. Nenhum texto se perde.
 
+**Títulos seguidos, sem texto entre eles:** entre os que não têm número nem nível ("Bloco A", "Bloco B"), fica só o mais próximo do texto. "Regras de uso" seguido de "Piscina" fica só com "Piscina", porque a forma é a mesma.
+
+**Ponto final, decidido em 28/12/2026:** depois dessa correção, outro formato de título que saia errado no caminho da seção é registrado como limite, para medir na fase 1B, e não reprova a tarefa. Continuam reprovando: título errado no corpus, texto perdido, página errada, número de artigo errado e trecho acima do limite.
+
+**Limite aceito:** a linha de um título sem texto continua no texto do trecho seguinte, para nada se perder.
+
 ## Testes
 
 - As evidências de `eval/golden/*.json` servem para conferir que nada se perdeu. Elas são usadas só no teste, nunca no código.
