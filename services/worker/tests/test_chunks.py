@@ -13,6 +13,7 @@ from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
+from shared_reading import read_once
 from test_ingestion import HEIGHT, make_pdf
 
 from atrio_worker.ingestion import (
@@ -44,7 +45,7 @@ def corpus() -> dict[str, tuple[Document, Split]]:
     for sheet in sorted(BUILDINGS.glob("*/ficha.yaml")):
         for entry in yaml.safe_load(sheet.read_text(encoding="utf-8"))["documentos"]:
             path = sheet.parent / "pdfs" / f"{entry['id']}.pdf"
-            document = read_pdf(path.read_bytes())
+            document = read_once(path.read_bytes())
             source = DocumentSource(entry["id"], sheet.parent.name, entry["tipo"], entry["titulo"])
             result[entry["id"]] = document, split_document(document, source, LIMIT)
     return result
