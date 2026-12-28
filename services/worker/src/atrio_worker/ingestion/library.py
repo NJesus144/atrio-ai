@@ -148,14 +148,14 @@ class Library:
         latest = self._store.record(key)
         if latest is None or not self._may_read(person, today, latest):
             return None
-        if version is None or key in self._deleted_keys():
+        # Por último: a exclusão pode ter terminado de ser removida durante a leitura.
+        if version is None or not self._store.is_current(record):
             return None
         return PublishedDocument(record, version)
 
     def documents_for(self, person: dict[str, Any], today: date) -> tuple[Record, ...]:
         records = [record for record in self._store.records() if self._may_read(person, today, record)]
-        deleted = self._deleted_keys()
-        return tuple(record for record in records if record.key not in deleted)
+        return tuple(record for record in records if self._store.is_current(record))
 
     def delete(self, key: DocumentKey, now: datetime) -> bool:
         """Tira o documento das leituras. Devolve False se ele não existe."""
@@ -166,30 +166,37 @@ class Library:
         return self._store.cancel_deletion(key)
 
     def purge(self, now: datetime) -> tuple[DocumentKey, ...]:
-        """Apaga o que foi excluído há 30 dias ou mais. O que falhar é tentado na próxima vez."""
+        """Apaga o que foi excluído há 30 dias ou mais e devolve o que terminou de ser removido.
+
+        O que falhar continua bloqueado e é tentado na próxima vez.
+        """
         now = _with_zone(now)
         for deletion in self._store.deletions():
-            if not deletion.purged and now - deletion.deleted_at >= RETENTION:
+            if not deletion.purging and now - deletion.deleted_at >= RETENTION:
+                start = monotonic()
                 # Marcada antes de apagar: não dá para desfazer a exclusão de um documento pela metade.
-                self._store.mark_purged(deletion)
+                try:
+                    self._store.start_purge(deletion)
+                except Exception:
+                    _log("purge", Reason.FAILED_ERASE, start)
         return self.reapply_deletions()
 
     def reapply_deletions(self) -> tuple[DocumentKey, ...]:
-        """Apaga o que resta do que já foi removido, inclusive o que voltou com uma cópia antiga."""
+        """Termina as remoções que já começaram, inclusive do que voltou com uma cópia antiga."""
         erased: list[DocumentKey] = []
         for deletion in self._store.deletions():
-            if not deletion.purged:
+            if not deletion.purging:
                 continue
             start = monotonic()
             try:
-                if not self._store.holds(deletion.key):
-                    continue
-                self._store.erase(deletion.key)
+                self._store.erase(deletion)
+                finished = self._store.finish_purge(deletion)
             except Exception:
                 _log("purge", Reason.FAILED_ERASE, start)
             else:
-                erased.append(deletion.key)
-                _log("purge", None, start)
+                if finished:
+                    erased.append(deletion.key)
+                    _log("purge", None, start)
         return tuple(erased)
 
     def _publish(self, submission: Submission) -> Result:
@@ -198,6 +205,8 @@ class Library:
         is_valid_type = bool(doc_type) and has_reader(doc_type or "")
         # Antes de olhar o conteúdo: uma restrição vale mesmo que o resto do envio não entre.
         with _step(Reason.FAILED_ACCESS):
+            # Lida antes de tudo: se uma remoção terminar durante o envio, ele não entra.
+            life = self._store.life(key)
             current = self._store.restrict(key, doc_type if is_valid_type else None)
         with _step(Reason.FAILED_LOOKUP):
             deletions = self._store.deletions()
@@ -219,7 +228,7 @@ class Library:
             raise _Stopped(Status.BLOCKED, Reason.DELETED_CONTENT)
         with _step(Reason.FAILED_MASK):
             title = mask_personal_data(" ".join((submission.title or "").split()))
-        version_id = self._version_id(key, content_hash, doc_type, title, submission.date)
+        version_id = self._version_id(key, life, content_hash, doc_type, title, submission.date)
         with _step(Reason.FAILED_LOOKUP):
             stored = self._store.version(key, version_id)
         if current is None:
@@ -245,10 +254,10 @@ class Library:
             version = Version(version_id, content_hash, masked.document, chunks, masked.counts + in_title)
             if mask_fields(version) != version:
                 raise _Stopped(Status.REFUSED, Reason.PERSONAL_DATA_LEFT)
-        record = Record(key, version_id, content_hash, doc_type, title, submission.date)
+        record = Record(key, version_id, content_hash, doc_type, title, submission.date, life)
         try:
             with _step(Reason.FAILED_SAVE):
-                self._store.add_version(key, version)
+                self._store.add_version(key, life, version)
             with _step(Reason.FAILED_ACTIVATION):
                 self._store.replace_record(record, current)
         except BaseException:
@@ -260,10 +269,16 @@ class Library:
         return Result(*_names(key), Status.PUBLISHED, record=record, version=version)
 
     def _version_id(
-        self, key: DocumentKey, content_hash: str, doc_type: str, title: str, confirmed: date | None
+        self,
+        key: DocumentKey,
+        life: int,
+        content_hash: str,
+        doc_type: str,
+        title: str,
+        confirmed: date | None,
     ) -> str:
         day = confirmed.isoformat() if confirmed else None
-        parts = [self._rules, key.building, key.document_id, content_hash, doc_type, title, day]
+        parts = [self._rules, key.building, key.document_id, life, content_hash, doc_type, title, day]
         return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
     def _may_read(self, person: dict[str, Any], today: date, record: Record) -> bool:
@@ -278,16 +293,13 @@ class Library:
             for doc_type in (record.doc_type, *record.restrictions)
         )
 
-    def _deleted_keys(self) -> set[DocumentKey]:
-        return {deletion.key for deletion in self._store.deletions()}
-
     def _available(self, submission: Submission) -> Record | None:
         if not submission.building or not submission.document_id:
             return None
         key = DocumentKey(submission.building, submission.document_id)
         with suppress(Exception):
             record = self._store.record(key)
-            if record and not record.blocked and key not in self._deleted_keys():
+            if record and not record.blocked and self._store.is_current(record):
                 return record
         return None
 
@@ -331,7 +343,7 @@ def _names(key: DocumentKey) -> tuple[str, str]:
 def _is_deleted_content(
     key: DocumentKey, content_hash: str, current: Record | None, deletions: Sequence[Deletion]
 ) -> bool:
-    """O conteúdo excluído não volta ao prédio com outro nome, nem depois da remoção física."""
+    """O conteúdo excluído não volta ao prédio com outro nome até a remoção física terminar."""
     if current and current.content_hash == content_hash:
         # Já era deste documento antes do envio: a exclusão do outro não o atinge.
         return False

@@ -20,7 +20,7 @@ from atrio_worker.ingestion import Block, Chunk, Document, Page, Part, Refusal, 
 from atrio_worker.ingestion import library as library_module
 from atrio_worker.ingestion.library import Library, Reason, Result, Status, Submission
 from atrio_worker.ingestion.masking import mask_fields
-from atrio_worker.ingestion.store import Deletion, DocumentKey, MemoryStore, Record, Version
+from atrio_worker.ingestion.store import Backup, Deletion, DocumentKey, MemoryStore, Record, Version
 
 TODAY = date(2026, 12, 28)
 NOW = datetime(2026, 12, 28, 12, tzinfo=UTC)
@@ -292,14 +292,20 @@ class FailingStore(MemoryStore):
     def records(self) -> tuple[Record, ...]:
         return self._run("records", lambda: super(FailingStore, self).records())
 
-    def add_version(self, key: DocumentKey, version: Version) -> None:
-        self._run("add_version", lambda: super(FailingStore, self).add_version(key, version))
+    def add_version(self, key: DocumentKey, life: int, version: Version) -> None:
+        self._run("add_version", lambda: super(FailingStore, self).add_version(key, life, version))
 
     def replace_record(self, record: Record, expected: Record | None) -> None:
         self._run("replace_record", lambda: super(FailingStore, self).replace_record(record, expected))
 
-    def erase(self, key: DocumentKey) -> None:
-        self._run("erase", lambda: super(FailingStore, self).erase(key))
+    def start_purge(self, deletion: Deletion) -> bool:
+        return self._run("start_purge", lambda: super(FailingStore, self).start_purge(deletion))
+
+    def erase(self, deletion: Deletion) -> None:
+        self._run("erase", lambda: super(FailingStore, self).erase(deletion))
+
+    def finish_purge(self, deletion: Deletion) -> bool:
+        return self._run("finish_purge", lambda: super(FailingStore, self).finish_purge(deletion))
 
 
 def broken(*_: object) -> Any:
@@ -427,7 +433,11 @@ FAILURES = [
 ]
 
 
-def prepare(library: Library, situation: str) -> None:
+BLOCKED_BY_DELETION = ("deleted", "purge failed", "sent again and deleted")
+SITUATIONS = ["unknown", "published", "blocked", *BLOCKED_BY_DELETION, "purged", "sent again"]
+
+
+def prepare(library: Library, store: FailingStore, situation: str) -> None:
     for name, key in OTHERS.items():
         library.publish(submission(f"Texto do {name}.", document_id=name, doc_type="contrato"))
         if name == "bloqueado":
@@ -436,16 +446,30 @@ def prepare(library: Library, situation: str) -> None:
             library.delete(key, NOW)
     if situation == "unknown":
         return
-    library.publish(submission(OLD, doc_type="contrato"))
+    if situation in ("purged", "sent again", "sent again and deleted"):
+        # A vida anterior tinha outros leitores, uma restrição e o mesmo conteúdo.
+        library.publish(submission(OLD, doc_type="ata"))
+        library.publish(submission(None, doc_type="procedimento"))
+        copy = store.backup()
+        library.delete(KEY, NOW - timedelta(days=60))
+        # Só o documento, sem remover o "excluído" dos outros.
+        library.purge(NOW - timedelta(days=30))
+        if situation != "purged":
+            library.publish(submission(OLD, doc_type="contrato"))
+        store.restore(replace(copy, records={KEY: copy.records[KEY]}))
+    else:
+        library.publish(submission(OLD, doc_type="contrato"))
     if situation == "blocked":
         library.publish(submission(None, doc_type=None))
-    if situation in ("deleted", "purged"):
-        library.delete(KEY, NOW)
-    if situation == "purged":
-        library.purge(NOW + timedelta(days=30))
+    if situation in BLOCKED_BY_DELETION:
+        library.delete(KEY, NOW - timedelta(days=30) if situation == "purge failed" else NOW)
+    if situation == "purge failed":
+        store.failing = "erase"
+        library.purge(NOW)
+        store.failing = None
 
 
-@pytest.mark.parametrize("situation", ["unknown", "published", "blocked", "deleted", "purged"])
+@pytest.mark.parametrize("situation", SITUATIONS)
 @pytest.mark.parametrize("failure", FAILURES, ids=str)
 def test_no_combination_shows_more_than_before_or_after(
     situation: str, failure: tuple[str, bool] | None, monkeypatch: pytest.MonkeyPatch
@@ -455,11 +479,11 @@ def test_no_combination_shows_more_than_before_or_after(
     for doc_type, content in itertools.product(NEW_TYPES, CONTENTS.values()):
         store = FailingStore()
         library, _ = make(store)
-        prepare(library, situation)
+        prepare(library, store, situation)
         others = {key: readers_of(library, key) for key in OTHERS.values()}
         assert [bool(readers) for readers in others.values()] == [True, False, False]
         before = readers_of(library, KEY)
-        assert set(before) == (allowed("contrato") if situation == "published" else set())
+        assert set(before) == (allowed("contrato") if situation in ("published", "sent again") else set())
         both = set(before) & allowed(doc_type)
         seen: list[dict[str, str]] = []
         with monkeypatch.context() as patch:
@@ -485,7 +509,7 @@ def test_no_combination_shows_more_than_before_or_after(
         if result.reason != Reason.FAILED_ACCESS:
             for during in seen[1:]:
                 assert during in (dict.fromkeys(both, OLD), after), case
-        if situation in ("deleted", "purged"):
+        if situation in BLOCKED_BY_DELETION:
             assert not after and not any(seen), case
             if failure is None:
                 assert result.reason == Reason.DELETED, case
@@ -495,7 +519,9 @@ def test_no_combination_shows_more_than_before_or_after(
                 if failure and failure[0] == "access"
                 else allowed("contrato") & allowed(doc_type)
             )
-            assert set(readers_of(library, KEY)) == (restored if situation == "deleted" else set()), case
+            assert set(readers_of(library, KEY)) == (restored if situation != "purge failed" else set()), case
+        elif failure is None and doc_type == "contrato" and content in (OLD, "Texto novo."):
+            assert entered, case
         if content == CONTENTS["of a deleted one"] or doc_type in (None, "boleto"):
             assert not entered, case
         assert {key: readers_of(library, key) for key in OTHERS.values()} == others, case
@@ -622,19 +648,23 @@ def test_dates_without_a_time_zone_are_refused() -> None:
         library.purge(datetime(2026, 12, 28))
 
 
-@pytest.mark.parametrize("purged", [False, True])
-def test_a_deleted_document_sent_again_stays_out(purged: bool) -> None:
-    library, _ = make()
+@pytest.mark.parametrize("failing", [None, "erase", "finish_purge"])
+def test_a_deleted_document_sent_again_stays_out_until_the_purge_ends(failing: str | None) -> None:
+    store = FailingStore()
+    library, _ = make(store)
     library.publish(submission())
     library.publish(submission("Segunda versão."))
     library.delete(KEY, NOW)
-    if purged:
-        library.purge(NOW + timedelta(days=30))
+    if failing:
+        store.failing = failing
+        assert library.purge(NOW + timedelta(days=30)) == ()
+        store.failing = None
     sent = [
         submission(),
         submission("Segunda versão."),
         submission("Terceira versão."),
         submission(document_id="outro"),
+        submission("Segunda versão.", document_id="outro"),
         submission(doc_type="ata_restrita"),
     ]
     for each in sent:
@@ -643,6 +673,32 @@ def test_a_deleted_document_sent_again_stays_out(purged: bool) -> None:
         assert (result.status, result.reason) == (Status.BLOCKED, reason)
     assert library.documents_for(DIRECTOR, TODAY) == ()
     assert library.publish(submission(building="ipes")).status == Status.PUBLISHED
+    assert library.undo_deletion(KEY) == (failing is None)
+    if failing:
+        assert library.purge(NOW + timedelta(days=30)) == (KEY,)
+        assert library.publish(submission()).status == Status.PUBLISHED
+
+
+@pytest.mark.parametrize("name", ["doc", "outro"])
+@pytest.mark.parametrize("old_type", ["ata", "ata_restrita", None])
+def test_a_document_sent_after_the_purge_inherits_nothing(name: str, old_type: str | None) -> None:
+    library, store = make()
+    key = DocumentKey("aurora", name)
+    library.publish(submission("Versão antiga."))
+    library.publish(submission(doc_type="contrato"))
+    library.publish(submission(None, doc_type=old_type))
+    copy = store.backup()
+    library.delete(KEY, NOW)
+    library.purge(NOW + timedelta(days=30))
+    assert library.publish(submission(document_id=name, doc_type=None)).reason == Reason.NO_TYPE
+    assert library.publish(submission(document_id=name, doc_type="procedimento")).status == Status.PUBLISHED
+    expected = dict.fromkeys(allowed("procedimento"), "Primeira versão.")
+    assert readers_of(library, key) == expected
+    assert [len(versions) for versions in store.backup().versions.values()] == [1]
+    before = state(store)
+    store.restore(copy)
+    assert state(store) == before
+    assert readers_of(library, key) == expected
 
 
 def test_restoring_an_old_copy_does_not_bring_a_deleted_document_back() -> None:
@@ -659,7 +715,7 @@ def test_restoring_an_old_copy_does_not_bring_a_deleted_document_back() -> None:
     assert text_of(library) == "Primeira versão."
 
 
-def test_restoring_an_old_copy_after_the_purge_erases_it_again() -> None:
+def test_restoring_an_old_copy_after_the_purge_brings_nothing_back() -> None:
     library, store = make()
     library.publish(submission())
     copy = store.backup()
@@ -668,26 +724,247 @@ def test_restoring_an_old_copy_after_the_purge_erases_it_again() -> None:
     store.restore(copy)
     assert text_of(library) is None
     assert not library.undo_deletion(KEY)
+    assert store.backup().records == {} and store.backup().versions == {}
+
+
+@pytest.mark.parametrize("contents", [("Igual.",) * 3, ("Um.", "Dois.", "Três.")])
+def test_no_copy_restored_at_any_moment_changes_what_is_valid(contents: tuple[str, ...]) -> None:
+    """Três envios da mesma identificação, com cada cópia possível voltando em cada momento seguinte."""
+    steps: list[tuple[str, int]] = []
+    for cycle in range(3):
+        steps += [("publish", cycle), ("delete", cycle), ("start purge", cycle), ("purge", cycle)]
+    types = ("ata", "contrato", "procedimento")
+
+    def run(step: str, cycle: int, library: Library, store: FailingStore) -> None:
+        at = NOW + timedelta(days=100 * cycle)
+        if step == "publish":
+            result = library.publish(submission(contents[cycle], doc_type=types[cycle]))
+            assert result.status == Status.PUBLISHED
+        elif step == "delete":
+            assert library.delete(KEY, at)
+            assert library.purge(at + timedelta(days=29)) == ()
+        elif step == "start purge":
+            store.failing = "erase"
+            assert library.purge(at + timedelta(days=30)) == ()
+            store.failing = None
+        else:
+            assert library.purge(at + timedelta(days=30)) == (KEY,)
+
+    for copied, restored in itertools.combinations_with_replacement(range(len(steps)), 2):
+        store = FailingStore()
+        library, _ = make(store)
+        copy = store.backup()
+        for at, (step, cycle) in enumerate(steps):
+            run(step, cycle, library, store)
+            if at == copied:
+                copy = store.backup()
+            if at == restored:
+                before = state(store)
+                store.restore(copy)
+                assert state(store) == before, (copied, restored)
+            expected = dict.fromkeys(allowed(types[cycle]), contents[cycle]) if step == "publish" else {}
+            assert readers_of(library, KEY) == expected, (copied, restored, at)
+
+
+def test_a_copy_that_returns_during_the_purge_is_erased_before_a_new_submission() -> None:
+    store = FailingStore()
+    library, _ = make(store)
+    library.publish(submission())
+    copy = store.backup()
+    library.delete(KEY, NOW)
+    store.failing = "finish_purge"
+    library.purge(NOW + timedelta(days=30))
+    store.failing = None
+    store.restore(copy)
+    (deletion,) = store.deletions()
+    assert not store.finish_purge(deletion)
+    assert library.publish(submission()).reason == Reason.DELETED
     assert library.reapply_deletions() == (KEY,)
-    assert store.backup().versions == {}
+    assert store.backup().records == {} and store.backup().versions == {}
+    assert library.publish(submission()).status == Status.PUBLISHED
 
 
-def test_a_failed_erase_is_retried_and_cannot_be_undone(capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_copy_made_in_the_middle_of_a_submission_does_not_remove_it() -> None:
+    store = InterruptedStore()
+    library, _ = make(store)
+    library.publish(submission())
+    library.delete(KEY, NOW)
+    library.purge(NOW + timedelta(days=30))
+    copies: list[Backup] = []
+    store.before_replace = lambda: copies.append(store.backup())
+    library.publish(submission())
+    store.restore(copies[0])
+    assert text_of(library) == "Primeira versão."
+
+
+def test_a_copy_still_brings_back_the_content_of_a_valid_document() -> None:
+    library, store = make()
+    library.publish(submission())
+    library.publish(submission(document_id="outro", content="Outro."))
+    copy = store.backup()
+    library.publish(submission("Segunda versão."))
+    store.restore(copy)
+    assert text_of(library) == "Primeira versão."
+    lost = MemoryStore()
+    lost.restore(copy)
+    assert len(Library(lost, 2000, fake_read).documents_for(DIRECTOR, TODAY)) == 2
+
+
+def test_a_copy_does_not_release_the_content_of_a_deleted_version() -> None:
+    library, store = make()
+    library.publish(submission())
+    copy = store.backup()
+    library.publish(submission("Segunda versão."))
+    store.restore(copy)
+    library.delete(KEY, NOW)
+    result = library.publish(submission("Segunda versão.", document_id="outro"))
+    assert result.reason == Reason.DELETED_CONTENT
+
+
+def test_a_document_sent_again_can_be_deleted_and_undone() -> None:
+    library, _ = make()
+    library.publish(submission("Texto antigo."))
+    library.delete(KEY, NOW)
+    library.purge(NOW + timedelta(days=30))
+    library.publish(submission())
+    again = NOW + timedelta(days=40)
+    library.delete(KEY, again)
+    assert text_of(library) is None
+    assert library.documents_for(DIRECTOR, TODAY) == ()
+    assert library.publish(submission()).reason == Reason.DELETED
+    assert library.purge(again + timedelta(days=30) - timedelta(microseconds=1)) == ()
+    assert library.undo_deletion(KEY)
+    assert text_of(library) == "Primeira versão."
+    library.delete(KEY, again)
+    assert library.purge(again + timedelta(days=30)) == (KEY,)
+
+
+def test_a_late_purge_does_not_erase_a_document_sent_again() -> None:
+    library, store = make()
+    library.publish(submission())
+    library.delete(KEY, NOW)
+    (pending,) = store.deletions()
+    store.start_purge(pending)
+    (late,) = store.deletions()
+    library.reapply_deletions()
+    library.publish(submission())
+    for deletion in (pending, late):
+        store.erase(deletion)
+        assert not store.start_purge(deletion)
+        assert not store.finish_purge(deletion)
+    assert text_of(library) == "Primeira versão."
+    # A nova exclusão tem a mesma data e o mesmo conteúdo, mas é outra.
+    library.delete(KEY, NOW)
+    assert not store.start_purge(pending)
+
+
+@pytest.mark.parametrize("moment", ["records", "is_current"])
+def test_a_purge_that_ends_during_a_read_does_not_show_the_document(
+    moment: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for listing in (True, False):
+        library, store = make()
+        library.publish(submission())
+        library.delete(KEY, NOW)
+        method = moment if listing or moment == "is_current" else "version"
+        real = getattr(store, method)
+
+        def ends_meanwhile(*args: Any, store: MemoryStore = store, real: Any = real) -> Any:
+            found = None if real == store.is_current else real(*args)
+            Library(store, 2000, fake_read).purge(NOW + timedelta(days=30))
+            return real(*args) if real == store.is_current else found
+
+        monkeypatch.setattr(store, method, ends_meanwhile)
+        if listing:
+            assert library.documents_for(DIRECTOR, TODAY) == ()
+        else:
+            assert library.read(DIRECTOR, TODAY, KEY) is None
+        assert store.deletions() == ()
+
+
+@pytest.mark.parametrize("has_previous", [True, False])
+@pytest.mark.parametrize("method", ["add_version", "replace_record"])
+def test_a_submission_confirmed_before_the_purge_does_not_enter_after_it(
+    method: str, has_previous: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    library, store = make()
+    if has_previous:
+        library.publish(submission())
+    real = getattr(store, method)
+
+    def after_a_whole_cycle(*args: Any) -> None:
+        monkeypatch.undo()
+        if method == "add_version" and not has_previous:
+            library.publish(submission())
+        assert library.delete(KEY, NOW)
+        assert library.purge(NOW + timedelta(days=30)) == (KEY,)
+        real(*args)
+
+    monkeypatch.setattr(store, method, after_a_whole_cycle)
+    result = library.publish(submission("Segunda versão."))
+    assert (result.status, result.reason) == (Status.BLOCKED, Reason.DELETED)
+    assert store.backup().records == {} and store.backup().versions == {}
+    assert library.publish(submission("Segunda versão.")).status == Status.PUBLISHED
+
+
+@pytest.mark.parametrize("after", [False, True])
+@pytest.mark.parametrize("failing", ["erase", "finish_purge"])
+def test_a_failed_purge_is_retried_and_cannot_be_undone(
+    failing: str, after: bool, capsys: pytest.CaptureFixture[str]
+) -> None:
     store = FailingStore()
     library, _ = make(store)
     library.publish(submission())
     library.delete(KEY, NOW)
-    store.failing = "erase"
+    store.failing, store.after = failing, after
     assert library.purge(NOW + timedelta(days=30)) == ()
     assert not library.undo_deletion(KEY)
     assert text_of(library) is None
     assert CONTENT_MARK not in str(capsys.readouterr())
     store.failing = None
-    assert library.purge(NOW + timedelta(days=30)) == (KEY,)
+    # Se só a resposta do fim se perdeu, a remoção já tinha terminado.
+    ended = failing == "finish_purge" and after
+    assert library.purge(NOW + timedelta(days=30)) == (() if ended else (KEY,))
     capsys.readouterr()
     assert library.purge(NOW + timedelta(days=31)) == ()
     assert capsys.readouterr().out == ""
     assert store.backup().versions == {}
+    assert library.publish(submission()).status == Status.PUBLISHED
+
+
+def test_a_purge_that_erased_only_a_part_keeps_the_block() -> None:
+    class HalfErased(MemoryStore):
+        half = True
+
+        def erase(self, deletion: Deletion) -> None:
+            if self.half:
+                self._records.pop(deletion.key)
+                raise OSError
+            super().erase(deletion)
+
+    store = HalfErased()
+    library, _ = make(store)
+    library.publish(submission())
+    library.delete(KEY, NOW)
+    assert library.purge(NOW + timedelta(days=30)) == ()
+    assert library.publish(submission()).reason == Reason.DELETED
+    assert library.publish(submission(document_id="outro")).reason == Reason.DELETED_CONTENT
+    store.half = False
+    assert library.purge(NOW + timedelta(days=30)) == (KEY,)
+    assert library.publish(submission()).status == Status.PUBLISHED
+
+
+def test_a_purge_that_could_not_start_can_still_be_undone() -> None:
+    store = FailingStore()
+    library, _ = make(store)
+    library.publish(submission())
+    library.delete(KEY, NOW)
+    store.failing = "start_purge"
+    assert library.purge(NOW + timedelta(days=30)) == ()
+    store.failing = None
+    assert library.publish(submission()).reason == Reason.DELETED
+    assert library.undo_deletion(KEY)
+    assert text_of(library) == "Primeira versão."
 
 
 def test_a_purge_does_not_erase_a_deletion_undone_meanwhile() -> None:
@@ -696,9 +973,9 @@ def test_a_purge_does_not_erase_a_deletion_undone_meanwhile() -> None:
     library.delete(KEY, NOW)
     (old,) = store.deletions()
     library.undo_deletion(KEY)
-    assert not store.mark_purged(old)
+    assert not store.start_purge(old)
     library.delete(KEY, NOW + timedelta(days=1))
-    assert not store.mark_purged(old)
+    assert not store.start_purge(old)
     assert isinstance(old, Deletion)
 
 
