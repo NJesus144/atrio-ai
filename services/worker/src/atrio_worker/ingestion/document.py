@@ -21,6 +21,28 @@ class SkipReason(StrEnum):
     UNREAD_IMAGE = "IMAGEM_NAO_LIDA"
 
 
+class Doubt(StrEnum):
+    """Motivo para uma pessoa conferir a tabela no documento original."""
+
+    HEADER = "CABECALHO_INCERTO"
+    ROWS = "LINHAS_INCERTAS"
+    COLUMNS = "COLUNAS_INCERTAS"
+    LIMITS = "INICIO_OU_FIM_INCERTO"
+    CONTINUATION = "CONTINUACAO_INCERTA"
+    MERGED_CELLS = "CELULAS_MESCLADAS"
+
+
+class NotTable(StrEnum):
+    """Forma de texto pela qual um trecho com colunas alinhadas não virou tabela."""
+
+    PROSE = "TEXTO_EM_COLUNAS"
+    SUMMARY = "SUMARIO"
+    LIST = "LISTA"
+    SIGNATURES = "ASSINATURAS"
+    LETTERHEAD = "TIMBRE"
+    NO_HEADER = "DUAS_COLUNAS_SEM_CABECALHO"
+
+
 class RefusedFile(Exception):
     def __init__(self, code: Refusal) -> None:
         super().__init__(code.value)
@@ -40,7 +62,11 @@ class Block:
     page: int
     order: int
     article: str | None = None
+    # Só nas tabelas: a primeira linha é o cabeçalho.
     rows: tuple[tuple[str, ...], ...] = ()
+    row_pages: tuple[int, ...] = ()
+    source_text: str = ""
+    doubts: tuple[Doubt, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -50,8 +76,17 @@ class Skipped:
 
 
 @dataclass(frozen=True)
+class RefusedTable:
+    """Trecho mantido como texto, para uma pessoa poder conferir se era tabela."""
+
+    page: int
+    reason: NotTable
+
+
+@dataclass(frozen=True)
 class Document:
     content_hash: str
     pages: tuple[Page, ...]
     blocks: tuple[Block, ...]
     skipped: tuple[Skipped, ...]
+    refused_tables: tuple[RefusedTable, ...] = ()
