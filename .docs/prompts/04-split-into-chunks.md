@@ -16,6 +16,15 @@ Dividir o documento em trechos que façam sentido sozinhos e apontem a página c
 - **Código do trecho:** o mesmo documento, com o mesmo conteúdo e a mesma configuração, gera sempre os mesmos códigos.
 - **Marca de dúvida** da tabela e páginas ignoradas acompanham o resultado.
 
+## Regra simples para os títulos
+
+Decidido em 28/12/2026, depois de 3 revisões:
+
+- **Na dúvida, o trecho fica sem o título.** Um caminho incompleto é aceito; um caminho com título de outro artigo, cláusula ou seção, não.
+- **Número sozinho na linha** ("Art. 1º", "Cláusula 1") se junta ao assunto logo abaixo, e o texto do artigo mantém o número.
+
+**Limite aceito:** quando a primeira frase do parágrafo é curta e a seguinte tem quase o tamanho do limite, a segunda pode ser cortada entre palavras. Nenhum texto se perde.
+
 ## Testes
 
 - As evidências de `eval/golden/*.json` servem para conferir que nada se perdeu. Elas são usadas só no teste, nunca no código.
