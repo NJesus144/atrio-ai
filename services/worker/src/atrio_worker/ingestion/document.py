@@ -62,6 +62,8 @@ class Block:
     page: int
     order: int
     article: str | None = None
+    # Timbre ou rodapé: não interrompe o artigo nem a seção em volta.
+    repeated: bool = False
     # Só nas tabelas: a primeira linha é o cabeçalho.
     rows: tuple[tuple[str, ...], ...] = ()
     row_pages: tuple[int, ...] = ()

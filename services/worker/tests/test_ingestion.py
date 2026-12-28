@@ -1005,3 +1005,17 @@ def test_accepts_a_file_at_the_page_limit() -> None:
 def test_every_refusal_has_its_own_portuguese_code() -> None:
     assert {code for _, code in REFUSED.values()} == set(Refusal)
     assert all(re.fullmatch(r"[A-Z]+(_[A-Z]+)*", code.value) for code in Refusal)
+
+
+def test_marks_the_letterhead_blocks() -> None:
+    pages = [lines("Administradora Modelo", top=40), lines("Administradora Modelo", top=40)]
+    content = make_pdf(
+        both(pages[0], lines("Primeira folha.", top=200)),
+        both(pages[1], lines("Segunda folha.", top=230)),
+    )
+    assert [(block.text, block.repeated) for block in read_pdf(content).blocks] == [
+        ("Administradora Modelo", True),
+        ("Primeira folha.", False),
+        ("Administradora Modelo", True),
+        ("Segunda folha.", False),
+    ]

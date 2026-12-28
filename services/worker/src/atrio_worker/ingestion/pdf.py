@@ -24,6 +24,7 @@ from atrio_worker.ingestion.document import (
     Skipped,
     SkipReason,
 )
+from atrio_worker.ingestion.patterns import ARTICLE, ITEM_START, LONE_LABEL, NAMED_HEADING
 from atrio_worker.ingestion.tables import PARAGRAPH_GAP, Line, find_tables, make_lines, may_be_split
 
 MAX_BYTES = 20 * 1024 * 1024
@@ -43,16 +44,10 @@ TITLE_SCALE = 1.2
 # Sem parágrafo quebrado para medir a margem direita, parte da largura que uma linha cheia ocupa.
 UNMEASURED_LINE = 2 / 3
 
-ARTICLE = re.compile(
-    r"(?P<label>(?:Art\.|Artigo)\s*\d+[º°]?(?:-[A-Z])?"
-    r"|(?:CLÁUSULA|Cláusula)\s+\d+[ªº]?"
-    r"|\d{1,2}(?:\.\d{1,2})+(?=\.(?:\s|$)))"
-)
 # Depois do número, a frase segue em minúscula: "Art. 9 da Lei", "Art. 9 § 2º", "Art. 9 - inciso II".
 CITED = re.compile(rf"{ARTICLE.pattern}[.\d]*\s*(?:[\u2013\u2014-]\s*)?[a-zà-ú,;)§]")
 # Palavras que anunciam um número: o que vem na linha de baixo é a citação.
 ANNOUNCES_NUMBER = re.compile(r"\b(?:cl[áa]usulas?|(?:sub)?ite(?:m|ns)|artigos?)$", re.IGNORECASE)
-ITEM_START = re.compile(r"§|Parágrafo\s|[\u2013•-]\s|[a-z]\)\s")
 FINISHED = re.compile(r"(?:[.:;?!][\"'”)]*|[;,] (?:e|ou))$")
 # Palavras que pedem complemento: a frase continua mesmo que a linha seja curta.
 OPEN_WORDS = frozenset(
@@ -191,7 +186,9 @@ def _read(content: bytes) -> Document:
                     if found:
                         if position == 0 or not _is_open(flow[position - 1], first, margin):
                             article = found["label"]
-                    elif first.kind in ("title", "heading") or position >= closing:
+                    elif position >= closing or (
+                        first.kind in ("title", "heading") and not _is_subject(flow, position)
+                    ):
                         article = None
                     position += 1
                 blocks.append(
@@ -201,6 +198,7 @@ def _read(content: bytes) -> Document:
                         number,
                         len(blocks),
                         article,
+                        first.repeated,
                         first.rows,
                         first.row_pages,
                         first.source_text,
@@ -220,6 +218,19 @@ def _read(content: bytes) -> Document:
     return Document(
         hashlib.sha256(content).hexdigest(), tuple(pages), tuple(blocks), tuple(skipped), tuple(refused)
     )
+
+
+def _is_subject(flow: list[list[_Element]], position: int) -> bool:
+    """Diz se o título está entre os que nomeiam um número que ficou sozinho na linha."""
+    for at in range(position, 0, -1):
+        if NAMED_HEADING.match(_text(flow[at])):
+            return False
+        above = flow[at - 1]
+        if LONE_LABEL.fullmatch(_text(above)):
+            return True
+        if above[0].kind not in ("title", "heading"):
+            return False
+    return False
 
 
 def _text(group: list[_Element]) -> str:
