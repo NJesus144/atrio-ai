@@ -16,12 +16,15 @@ from atrio_worker.ingestion.document import (
     Block,
     BlockKind,
     Document,
+    Doubt,
     Page,
     Refusal,
     RefusedFile,
+    RefusedTable,
     Skipped,
     SkipReason,
 )
+from atrio_worker.ingestion.tables import PARAGRAPH_GAP, Line, find_tables, make_lines, may_be_split
 
 MAX_BYTES = 20 * 1024 * 1024
 MAX_PAGES = 200
@@ -37,8 +40,6 @@ PAGE_NUMBER = re.compile(
     r"\b(?:p[áa]g(?:ina|\.)?|folha|fls?\.?) *#|# ?/ ?#$|^[\u2013\s-]*#(?: de #)?[\u2013\s-]*$", re.IGNORECASE
 )
 TITLE_SCALE = 1.2
-# Espaço vertical, em múltiplos do tamanho da letra.
-PARAGRAPH_GAP = 0.8
 # Sem parágrafo quebrado para medir a margem direita, parte da largura que uma linha cheia ocupa.
 UNMEASURED_LINE = 2 / 3
 
@@ -123,6 +124,10 @@ class _Element:
     first_word: float = 0
     # Timbre ou rodapé, repetido na mesma altura de outra página.
     repeated: bool = False
+    raw_line: dict[str, Any] | None = None
+    row_pages: tuple[int, ...] = ()
+    source_text: str = ""
+    doubts: tuple[Doubt, ...] = ()
 
 
 def read_pdf(content: bytes) -> Document:
@@ -160,10 +165,17 @@ def _read(content: bytes) -> Document:
         skipped: list[Skipped] = []
         parts = [_split(page) for page in pdf.pages]
         _drop_footers(pdf.pages, [lines for _, lines in parts])
+        heights = [page.height for page in pdf.pages]
         elements = _mark_repeated(
-            [_elements(tables, lines, body_size) for tables, lines in parts],
-            [page.height for page in pdf.pages],
+            [
+                _elements(page, tables, lines, body_size)
+                for page, (tables, lines) in zip(pdf.pages, parts, strict=True)
+            ],
+            heights,
         )
+        elements, refused = _borderless_tables(elements, pdf.pages)
+        elements = _join_tables(elements, heights)
+        with_rows = {number for page in elements for element in page for number in element.row_pages}
         margin = _right_margin(elements, pdf.pages[0].width if pdf.pages else 0)
         layout = [_group(page_elements, margin) for page_elements in elements]
         flow = [group for groups in layout for group in groups if not group[0].repeated]
@@ -182,10 +194,22 @@ def _read(content: bytes) -> Document:
                     elif first.kind in ("title", "heading") or position >= closing:
                         article = None
                     position += 1
-                blocks.append(Block(first.kind, text, number, len(blocks), article, first.rows))
+                blocks.append(
+                    Block(
+                        first.kind,
+                        text,
+                        number,
+                        len(blocks),
+                        article,
+                        first.rows,
+                        first.row_pages,
+                        first.source_text,
+                        first.doubts,
+                    )
+                )
 
             has_image = bool(page.images)
-            if not groups:
+            if not groups and number not in with_rows:
                 reason = SkipReason.ONLY_IMAGE if has_image else SkipReason.NO_TEXT
                 skipped.append(Skipped(number, reason))
             elif has_image:
@@ -193,7 +217,9 @@ def _read(content: bytes) -> Document:
 
     if not blocks:
         raise RefusedFile(Refusal.NO_TEXT)
-    return Document(hashlib.sha256(content).hexdigest(), tuple(pages), tuple(blocks), tuple(skipped))
+    return Document(
+        hashlib.sha256(content).hexdigest(), tuple(pages), tuple(blocks), tuple(skipped), tuple(refused)
+    )
 
 
 def _text(group: list[_Element]) -> str:
@@ -356,17 +382,132 @@ def _place(element: _Element) -> tuple[str, int]:
     return text, round(element.top)
 
 
-def _elements(tables: list[Any], lines: list[dict[str, Any]], body_size: float) -> list[_Element]:
+def _elements(page: Any, tables: list[Any], lines: list[dict[str, Any]], body_size: float) -> list[_Element]:
     elements = [_line(line, body_size) for line in lines]
     for table in tables:
-        rows = tuple(
-            tuple(" ".join((cell or "").split()) for cell in row)
-            for row in table.extract(x_tolerance=X_TOLERANCE)
+        cells = table.extract(x_tolerance=X_TOLERANCE)
+        rows = tuple(tuple(" ".join((cell or "").split()) for cell in row) for row in cells)
+        _, top, right, bottom = table.bbox
+        elements.append(
+            _Element(
+                "table",
+                _table_text(rows),
+                top,
+                bottom,
+                body_size,
+                rows,
+                right,
+                row_pages=(page.page_number,) * len(rows),
+                source_text=_text_inside(page, table.bbox),
+                doubts=(Doubt.MERGED_CELLS,) if any(None in row for row in cells) else (),
+            )
         )
-        text = "\n".join(" | ".join(row) for row in rows)
-        _, top, _, bottom = table.bbox
-        elements.append(_Element("table", text, top, bottom, body_size, rows))
     return sorted(elements, key=lambda element: element.top)
+
+
+def _text_inside(page: Any, box: tuple[float, float, float, float]) -> str:
+    x0, top, x1, bottom = box
+
+    def is_inside(obj: dict[str, Any]) -> bool:
+        x, y = (obj["x0"] + obj["x1"]) / 2, (obj["top"] + obj["bottom"]) / 2
+        return x0 <= x < x1 and top <= y < bottom
+
+    return page.filter(is_inside).extract_text(x_tolerance=X_TOLERANCE)
+
+
+def _table_text(rows: tuple[tuple[str, ...], ...]) -> str:
+    return "\n".join(" | ".join(row) for row in rows)
+
+
+def _borderless_tables(
+    pages: list[list[_Element]], sheets: list[Any]
+) -> tuple[list[list[_Element]], list[RefusedTable]]:
+    """Troca pelas tabelas sem bordas as linhas de texto que as formam."""
+    places: list[tuple[int, int]] = []
+    lines: list[Line | None] = []
+    for page, (elements, sheet) in enumerate(zip(pages, sheets, strict=True)):
+        raw = [(element.raw_line, element.repeated) for element in elements if element.raw_line]
+        measured = iter(make_lines(sheet, raw, X_TOLERANCE))
+        places += [(page, at) for at in range(len(elements))]
+        lines += [next(measured) if element.raw_line else None for element in elements]
+    result: list[list[_Element | None]] = [list(elements) for elements in pages]
+    found, refused = find_tables(lines)
+    for table in found:
+        for index in table.lines:
+            page, at = places[index]
+            result[page][at] = None
+        page, at = places[table.lines[0]]
+        first = pages[page][at]
+        bottom = max(pages[p][i].bottom for p, i in (places[index] for index in table.lines) if p == page)
+        result[page][at] = _Element(
+            "table",
+            _table_text(table.rows),
+            first.top,
+            bottom,
+            first.size,
+            table.rows,
+            row_pages=table.row_pages,
+            source_text=table.source_text,
+            doubts=table.doubts,
+        )
+    return [[element for element in elements if element] for elements in result], refused
+
+
+def _join_tables(pages: list[list[_Element]], heights: list[float]) -> list[list[_Element]]:
+    """Une a tabela com bordas que segue na outra página e marca as que só parecem seguir."""
+    pages = [list(elements) for elements in pages]
+    # Onde está a tabela que termina a página anterior e a altura em que ela termina.
+    last: tuple[int, int, float] | None = None
+    for number, elements in enumerate(pages):
+        body = [at for at, element in enumerate(elements) if not element.repeated]
+        joined = False
+        if last and body and elements[body[0]].kind == "table":
+            page, at, bottom = last
+            table, following = pages[page][at], elements[body[0]]
+            has_borders = bool(table.right and following.right)
+            reaches_foot = bottom > heights[number - 1] / 2
+            same_header = table.rows[0] == following.rows[0]
+            unsure = (*table.doubts, *following.doubts)
+            if same_header and has_borders and reaches_foot:
+                if may_be_split(following.rows[1], table.rows[1:]):
+                    unsure = (*unsure, Doubt.CONTINUATION)
+                rows = table.rows + following.rows[1:]
+                pages[page][at] = replace(
+                    table,
+                    text=_table_text(rows),
+                    rows=rows,
+                    row_pages=table.row_pages + following.row_pages[1:],
+                    source_text=f"{table.source_text}\n{following.source_text}",
+                    doubts=_unique(unsure),
+                )
+                elements.pop(body[0])
+                joined = True
+                last = (page, at, following.bottom)
+            elif same_header or (not has_borders and unsure):
+                pages[page][at] = _doubt_continuation(table)
+                elements[body[0]] = _doubt_continuation(following)
+            elif (
+                has_borders
+                and reaches_foot
+                and len(table.rows[0]) == len(following.rows[0])
+                and abs(table.right - following.right) <= 1
+            ):
+                elements[body[0]] = _doubt_continuation(following)
+        remaining = [at for at, element in enumerate(elements) if not element.repeated]
+        if remaining:
+            end = elements[remaining[-1]]
+            last = (number, remaining[-1], end.bottom) if end.kind == "table" else None
+        elif not joined:
+            last = None
+    return pages
+
+
+def _doubt_continuation(table: _Element) -> _Element:
+    return replace(table, doubts=_unique((*table.doubts, Doubt.CONTINUATION)))
+
+
+def _unique(doubts: tuple[Doubt, ...]) -> tuple[Doubt, ...]:
+    return tuple(doubt for doubt in Doubt if doubt in doubts)
 
 
 def _line(line: dict[str, Any], body_size: float) -> _Element:
@@ -378,7 +519,9 @@ def _line(line: dict[str, Any], body_size: float) -> _Element:
     elif size >= body_size and all("Bold" in char["fontname"] for char in chars):
         kind = "heading"
     first_word = chars[len(line["text"].split()[0]) - 1]["x1"] - chars[0]["x0"]
-    return _Element(kind, line["text"], line["top"], line["bottom"], size, (), line["x1"], first_word)
+    return _Element(
+        kind, line["text"], line["top"], line["bottom"], size, (), line["x1"], first_word, raw_line=line
+    )
 
 
 def _group(elements: list[_Element], margin: float) -> list[list[_Element]]:

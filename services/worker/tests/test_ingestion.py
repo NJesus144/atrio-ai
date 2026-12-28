@@ -116,20 +116,25 @@ def source_tables() -> dict[str, list[tuple[tuple[str, ...], ...]]]:
     found: dict[str, list[tuple[tuple[str, ...], ...]]] = {}
     for path in BUILDINGS.glob("*/fontes/*.md"):
         text = path.read_text(encoding="utf-8").replace("**", "")
-        for body in re.findall(r"(?ms)^::tabela bordas \S+\n(.*?)^::fim", text):
+        for body in re.findall(r"(?ms)^::tabela \w+ \S+\n(.*?)^::fim", text):
             rows = tuple(tuple(cell.strip() for cell in line.split("|")) for line in body.splitlines())
             found.setdefault(path.stem, []).append(rows)
     return found
 
 
-def test_bordered_tables_match_the_source_rows_and_columns(corpus: dict[Path, Document]) -> None:
+def test_corpus_tables_match_the_source_cell_by_cell_and_none_is_false(corpus: dict[Path, Document]) -> None:
     expected = source_tables()
     read = {
-        path.stem: [block.rows for block in document.blocks if block.kind == "table"]
+        path.stem: [block for block in document.blocks if block.kind == "table"]
         for path, document in corpus.items()
     }
-    assert sum(map(len, expected.values())) == 5
-    assert {name: tables for name, tables in read.items() if tables} == expected
+    found = [block for tables in read.values() for block in tables]
+    assert sum(map(len, expected.values())) == len(found) == 15
+    assert {name: [table.rows for table in tables] for name, tables in read.items() if tables} == expected
+    for block in found:
+        assert block.doubts == ()
+        assert block.row_pages == (block.page,) * len(block.rows)
+        assert words(block.source_text) == words(block.text)
 
 
 def test_corpus_articles_and_items_are_identified(corpus: dict[Path, Document]) -> None:
