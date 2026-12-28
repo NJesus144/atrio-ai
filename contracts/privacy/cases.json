@@ -1,0 +1,1242 @@
+[
+  {
+    "name": "personal data in a sentence",
+    "text": "Sra. Ana, CPF 123.456.789-00, telefone (00) 95555-0173, e-mail ana.lima@example.com, avisou.",
+    "masked": "Sra. Ana, CPF [CPF], telefone [telefone], e-mail [e-mail], avisou."
+  },
+  {
+    "name": "cpf with punctuation",
+    "text": "CPF 123.456.789-00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf with a slash",
+    "text": "CPF 123.456.789/00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf with only the hyphen",
+    "text": "CPF 123456789-00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf with spaces and a hyphen",
+    "text": "CPF 123 456 789-00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf without the hyphen",
+    "text": "CPF 123.456.78900.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf with spaces around the hyphen",
+    "text": "CPF 123.456.789 - 00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf with an en dash",
+    "text": "CPF 123.456.789–00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf with a non-breaking hyphen",
+    "text": "CPF 123.456.789‑00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf broken after the hyphen",
+    "text": "CPF 123.456.789-\n00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf broken after a dot",
+    "text": "CPF 123.456.\n789-00.",
+    "masked": "CPF [CPF]."
+  },
+  {
+    "name": "cpf glued to words",
+    "text": "CPF123.456.789-00e outros",
+    "masked": "CPF[CPF]e outros"
+  },
+  {
+    "name": "two cpfs separated by a slash",
+    "text": "123.456.789-00/987.654.321-11",
+    "masked": "[CPF]/[CPF]"
+  },
+  {
+    "name": "two cpfs separated by a comma",
+    "text": "123.456.789-00,987.654.321-11",
+    "masked": "[CPF],[CPF]"
+  },
+  {
+    "name": "two cpfs separated by a hyphen",
+    "text": "123.456.789-00-987.654.321-11",
+    "masked": "[CPF]-[CPF]"
+  },
+  {
+    "name": "two cpfs separated by a dot",
+    "text": "123.456.789-00.987.654.321-11",
+    "masked": "[CPF].[CPF]"
+  },
+  {
+    "name": "two cpfs separated by a line break",
+    "text": "123.456.789-00\n987.654.321-11",
+    "masked": "[CPF]\n[CPF]"
+  },
+  {
+    "name": "cpf before a glued item number",
+    "text": "CPF 123.456.789-00.2. Multa",
+    "masked": "CPF [CPF].2. Multa"
+  },
+  {
+    "name": "phone (11) 98888-7777",
+    "text": "Ligue (11) 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11)98888-7777",
+    "text": "Ligue (11)98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone ( 11 ) 98888-7777",
+    "text": "Ligue ( 11 ) 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 988887777",
+    "text": "Ligue (11) 988887777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 98888 7777",
+    "text": "Ligue (11) 98888 7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 98888.7777",
+    "text": "Ligue (11) 98888.7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 9 8888-7777",
+    "text": "Ligue (11) 9 8888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 9.8888-7777",
+    "text": "Ligue (11) 9.8888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (011) 98888-7777",
+    "text": "Ligue (011) 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (0xx11) 98888-7777",
+    "text": "Ligue (0xx11) 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 3333-4444",
+    "text": "Ligue (11) 3333-4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 33334444",
+    "text": "Ligue (11) 33334444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 3333 4444",
+    "text": "Ligue (11) 3333 4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 2025-2026",
+    "text": "Ligue (11) 2025-2026, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11)\\n98888-7777",
+    "text": "Ligue (11)\n98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 98888-\\n7777",
+    "text": "Ligue (11) 98888-\n7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 98888–7777",
+    "text": "Ligue (11) 98888–7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (11) 98888-7777",
+    "text": "Ligue (11) 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11 98888-7777",
+    "text": "Ligue 11 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11 98888 7777",
+    "text": "Ligue 11 98888 7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11 988887777",
+    "text": "Ligue 11 988887777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11 9 8888-7777",
+    "text": "Ligue 11 9 8888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11-98888-7777",
+    "text": "Ligue 11-98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11.98888.7777",
+    "text": "Ligue 11.98888.7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11/98888-7777",
+    "text": "Ligue 11/98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 011 98888-7777",
+    "text": "Ligue 011 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 1198888-7777",
+    "text": "Ligue 1198888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11 3333-4444",
+    "text": "Ligue 11 3333-4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 11-3333-4444",
+    "text": "Ligue 11-3333-4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 00 3333-0104",
+    "text": "Ligue 00 3333-0104, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55 11 98888-7777",
+    "text": "Ligue +55 11 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55 (11) 98888-7777",
+    "text": "Ligue +55 (11) 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55(11)98888-7777",
+    "text": "Ligue +55(11)98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone (+55 11) 98888-7777",
+    "text": "Ligue (+55 11) 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +5511988887777",
+    "text": "Ligue +5511988887777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55 1133334444",
+    "text": "Ligue +55 1133334444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55 11 3333-4444",
+    "text": "Ligue +55 11 3333-4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55 11 3333 4444",
+    "text": "Ligue +55 11 3333 4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55 98888-7777",
+    "text": "Ligue +55 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55 3333-4444",
+    "text": "Ligue +55 3333-4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone +55-11-98888-7777",
+    "text": "Ligue +55-11-98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 0055 11 98888-7777",
+    "text": "Ligue 0055 11 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 55 11 98888-7777",
+    "text": "Ligue 55 11 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 55 (11) 98888-7777",
+    "text": "Ligue 55 (11) 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 5511988887777",
+    "text": "Ligue 5511988887777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 5511 98888-7777",
+    "text": "Ligue 5511 98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 5511 988887777",
+    "text": "Ligue 5511 988887777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 5511-98888-7777",
+    "text": "Ligue 5511-98888-7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 5511.98888.7777",
+    "text": "Ligue 5511.98888.7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 5511 98888 7777",
+    "text": "Ligue 5511 98888 7777, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "phone 5511 3333-4444",
+    "text": "Ligue 5511 3333-4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "two phones separated by '/'",
+    "text": "11 98888-7777/11 3333-4444",
+    "masked": "[telefone]/[telefone]"
+  },
+  {
+    "name": "two phones separated by ','",
+    "text": "11 98888-7777,11 3333-4444",
+    "masked": "[telefone],[telefone]"
+  },
+  {
+    "name": "two phones separated by ' / '",
+    "text": "11 98888-7777 / 11 3333-4444",
+    "masked": "[telefone] / [telefone]"
+  },
+  {
+    "name": "two phones separated by '.'",
+    "text": "11 98888-7777.11 3333-4444",
+    "masked": "[telefone].[telefone]"
+  },
+  {
+    "name": "two phones separated by ' e '",
+    "text": "11 98888-7777 e 11 3333-4444",
+    "masked": "[telefone] e [telefone]"
+  },
+  {
+    "name": "two phones separated by ';'",
+    "text": "11 98888-7777;11 3333-4444",
+    "masked": "[telefone];[telefone]"
+  },
+  {
+    "name": "two phones separated by '\\n'",
+    "text": "11 98888-7777\n11 3333-4444",
+    "masked": "[telefone]\n[telefone]"
+  },
+  {
+    "name": "phone after a date and a time",
+    "text": "27/12/2026 10:30 11 98888-7777",
+    "masked": "27/12/2026 10:30 [telefone]"
+  },
+  {
+    "name": "phone after an hour-like letter",
+    "text": "11 3333-4444h11 98888-7777",
+    "masked": "[telefone]h[telefone]"
+  },
+  {
+    "name": "phone after a number between hyphens",
+    "text": "11 3333-4444-20-11 98888-7777",
+    "masked": "[telefone]-20-[telefone]"
+  },
+  {
+    "name": "phone after a unit number",
+    "text": "Unidade 52: (11) 98888-7777",
+    "masked": "Unidade 52: [telefone]"
+  },
+  {
+    "name": "email ana@example.com",
+    "text": "Escreva para ana@example.com hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email Ana.LIMA+condominio@EXAMPLE.COM",
+    "text": "Escreva para Ana.LIMA+condominio@EXAMPLE.COM hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email ana_lima-2@mail.example.com.br",
+    "text": "Escreva para ana_lima-2@mail.example.com.br hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email joão@example.com",
+    "text": "Escreva para joão@example.com hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email d'avila@example.com",
+    "text": "Escreva para d'avila@example.com hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email a@example.org",
+    "text": "Escreva para a@example.org hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email ana#1@example.com",
+    "text": "Escreva para ana#1@example.com hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email 123.456.789-00@example.com",
+    "text": "Escreva para 123.456.789-00@example.com hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email 11988887777@example.com",
+    "text": "Escreva para 11988887777@example.com hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "email ana@sub-dominio.example.com",
+    "text": "Escreva para ana@sub-dominio.example.com hoje",
+    "masked": "Escreva para [e-mail] hoje"
+  },
+  {
+    "name": "punctuation around the email '(x)'",
+    "text": "(ana@example.com)",
+    "masked": "([e-mail])"
+  },
+  {
+    "name": "punctuation around the email '<x>'",
+    "text": "<ana@example.com>",
+    "masked": "<[e-mail]>"
+  },
+  {
+    "name": "punctuation around the email '\"x\"'",
+    "text": "\"ana@example.com\"",
+    "masked": "\"[e-mail]\""
+  },
+  {
+    "name": "punctuation around the email \"'x'\"",
+    "text": "'ana@example.com'",
+    "masked": "'[e-mail]'"
+  },
+  {
+    "name": "punctuation around the email 'mailto:x?subject=oi'",
+    "text": "mailto:ana@example.com?subject=oi",
+    "masked": "mailto:[e-mail]?subject=oi"
+  },
+  {
+    "name": "punctuation around the email '...x.'",
+    "text": "...ana@example.com.",
+    "masked": "...[e-mail]."
+  },
+  {
+    "name": "punctuation around the email '**x**'",
+    "text": "**ana@example.com**",
+    "masked": "**[e-mail]**"
+  },
+  {
+    "name": "punctuation around the email '_x_'",
+    "text": "_ana@example.com_",
+    "masked": "_[e-mail]_"
+  },
+  {
+    "name": "punctuation around the email 'email=x&x=1'",
+    "text": "email=ana@example.com&x=1",
+    "masked": "email=[e-mail]&x=1"
+  },
+  {
+    "name": "punctuation around the email '- x;'",
+    "text": "- ana@example.com;",
+    "masked": "- [e-mail];"
+  },
+  {
+    "name": "punctuation around the email 'x.\\n'",
+    "text": "ana@example.com.\n",
+    "masked": "[e-mail].\n"
+  },
+  {
+    "name": "punctuation around the email 'x.2. Multa'",
+    "text": "ana@example.com.2. Multa",
+    "masked": "[e-mail].2. Multa"
+  },
+  {
+    "name": "emails separated by a semicolon",
+    "text": "ana@example.com;bia@example.com",
+    "masked": "[e-mail];[e-mail]"
+  },
+  {
+    "name": "eleven digits",
+    "text": "CPF 12345678900 informado",
+    "masked": "CPF [número pessoal] informado"
+  },
+  {
+    "name": "eleven digits that look like a mobile",
+    "text": "Celular:11988887777.",
+    "masked": "Celular:[número pessoal]."
+  },
+  {
+    "name": "eleven digits glued to letters",
+    "text": "CPF12345678900ok",
+    "masked": "CPF[número pessoal]ok"
+  },
+  {
+    "name": "eleven digits at both ends",
+    "text": "12345678900\n11988887777",
+    "masked": "[número pessoal]\n[número pessoal]"
+  },
+  {
+    "name": "eleven digits twice, separated by ','",
+    "text": "12345678900,11988887777",
+    "masked": "[número pessoal],[número pessoal]"
+  },
+  {
+    "name": "eleven digits twice, separated by '/'",
+    "text": "12345678900/11988887777",
+    "masked": "[número pessoal]/[número pessoal]"
+  },
+  {
+    "name": "eleven digits twice, separated by '-'",
+    "text": "12345678900-11988887777",
+    "masked": "[número pessoal]-[número pessoal]"
+  },
+  {
+    "name": "eleven digits twice, separated by '.'",
+    "text": "12345678900.11988887777",
+    "masked": "[número pessoal].[número pessoal]"
+  },
+  {
+    "name": "cnpj",
+    "text": "CNPJ 12.345.678/0001-90",
+    "masked": "CNPJ 12.345.678/0001-90"
+  },
+  {
+    "name": "cnpj without punctuation",
+    "text": "CNPJ 12345678000190",
+    "masked": "CNPJ 12345678000190"
+  },
+  {
+    "name": "cnpj with only the end punctuated",
+    "text": "CNPJ 12345678/0001-90",
+    "masked": "CNPJ 12345678/0001-90"
+  },
+  {
+    "name": "cnpj with letters",
+    "text": "CNPJ 12.ABC.345/01DE-35",
+    "masked": "CNPJ 12.ABC.345/01DE-35"
+  },
+  {
+    "name": "cnpj before a number",
+    "text": "CNPJ 12.345.678/0001-90 98888-7777",
+    "masked": "CNPJ 12.345.678/0001-90 98888-7777"
+  },
+  {
+    "name": "small amount",
+    "text": "R$ 787,50",
+    "masked": "R$ 787,50"
+  },
+  {
+    "name": "amount in millions",
+    "text": "R$ 1.234.567,89",
+    "masked": "R$ 1.234.567,89"
+  },
+  {
+    "name": "amount shaped like a cpf",
+    "text": "R$ 123.456.789,00",
+    "masked": "R$ 123.456.789,00"
+  },
+  {
+    "name": "whole amount before a percentage",
+    "text": "R$ 120.000.000 10%",
+    "masked": "R$ 120.000.000 10%"
+  },
+  {
+    "name": "amount without thousands separator",
+    "text": "R$ 12345678901,50",
+    "masked": "R$ 12345678901,50"
+  },
+  {
+    "name": "amounts in a row",
+    "text": "4.350,00 1.980,00 98888-7777",
+    "masked": "4.350,00 1.980,00 98888-7777"
+  },
+  {
+    "name": "amount range",
+    "text": "R$ 1.000,00-2.000,00",
+    "masked": "R$ 1.000,00-2.000,00"
+  },
+  {
+    "name": "date",
+    "text": "27/12/2026",
+    "masked": "27/12/2026"
+  },
+  {
+    "name": "iso date",
+    "text": "2026-12-27",
+    "masked": "2026-12-27"
+  },
+  {
+    "name": "date with dots",
+    "text": "10.9.2026 1000",
+    "masked": "10.9.2026 1000"
+  },
+  {
+    "name": "date and time",
+    "text": "27/12/2026 às 10:30:15",
+    "masked": "27/12/2026 às 10:30:15"
+  },
+  {
+    "name": "iso timestamp",
+    "text": "2026-12-27T10:30:15-03:00",
+    "masked": "2026-12-27T10:30:15-03:00"
+  },
+  {
+    "name": "date range",
+    "text": "01/02/2026-28/02/2026",
+    "masked": "01/02/2026-28/02/2026"
+  },
+  {
+    "name": "short date before a number",
+    "text": "10/05/26 98888-7777",
+    "masked": "10/05/26 98888-7777"
+  },
+  {
+    "name": "short date with hyphens before a number",
+    "text": "10-05-26 98888-7777",
+    "masked": "10-05-26 98888-7777"
+  },
+  {
+    "name": "iso date before a number",
+    "text": "2026-12-27 98888-7777",
+    "masked": "2026-12-27 98888-7777"
+  },
+  {
+    "name": "year range after a day",
+    "text": "dia 10 2025-2026",
+    "masked": "dia 10 2025-2026"
+  },
+  {
+    "name": "time",
+    "text": "das 8h às 22h30",
+    "masked": "das 8h às 22h30"
+  },
+  {
+    "name": "time range",
+    "text": "10:00-22:00",
+    "masked": "10:00-22:00"
+  },
+  {
+    "name": "time before a number",
+    "text": "10:30 98888-7777",
+    "masked": "10:30 98888-7777"
+  },
+  {
+    "name": "hour with h before a number",
+    "text": "10h30 98888-7777",
+    "masked": "10h30 98888-7777"
+  },
+  {
+    "name": "cep",
+    "text": "CEP 01234-567",
+    "masked": "CEP 01234-567"
+  },
+  {
+    "name": "cep with a dot",
+    "text": "CEP 01.234-567",
+    "masked": "CEP 01.234-567"
+  },
+  {
+    "name": "cep without hyphen",
+    "text": "CEP 01234567",
+    "masked": "CEP 01234567"
+  },
+  {
+    "name": "cep after an address number",
+    "text": "Rua A, 11 01234-567",
+    "masked": "Rua A, 11 01234-567"
+  },
+  {
+    "name": "policy with a year",
+    "text": "Apólice 71.2026.00459",
+    "masked": "Apólice 71.2026.00459"
+  },
+  {
+    "name": "policy with dots",
+    "text": "Apólice 0026.114.000873",
+    "masked": "Apólice 0026.114.000873"
+  },
+  {
+    "name": "policy with hyphens",
+    "text": "Apólice 71-2026-0045",
+    "masked": "Apólice 71-2026-0045"
+  },
+  {
+    "name": "policy that contains the shape of a cpf",
+    "text": "Apólice 01.123.456.789-00",
+    "masked": "Apólice 01.123.456.789-00"
+  },
+  {
+    "name": "policy that starts with the shape of a cpf",
+    "text": "Apólice 123.456.789-00.2026",
+    "masked": "Apólice 123.456.789-00.2026"
+  },
+  {
+    "name": "policy with ten digits",
+    "text": "Apólice 1234567890",
+    "masked": "Apólice 1234567890"
+  },
+  {
+    "name": "policy with thirteen digits",
+    "text": "Apólice 0026114000873",
+    "masked": "Apólice 0026114000873"
+  },
+  {
+    "name": "policy with a check digit",
+    "text": "Apólice 12345678901-2",
+    "masked": "Apólice 12345678901-2"
+  },
+  {
+    "name": "policy with letters",
+    "text": "Apólice AB-1234567/2026",
+    "masked": "Apólice AB-1234567/2026"
+  },
+  {
+    "name": "contract",
+    "text": "Contrato AUR-ELV-001/2024",
+    "masked": "Contrato AUR-ELV-001/2024"
+  },
+  {
+    "name": "contract with number and year",
+    "text": "Contrato 123456789/26",
+    "masked": "Contrato 123456789/26"
+  },
+  {
+    "name": "contract with a sequence",
+    "text": "Contrato 10/2024-0012",
+    "masked": "Contrato 10/2024-0012"
+  },
+  {
+    "name": "court case",
+    "text": "Processo 0001234-56.2026.8.26.0100",
+    "masked": "Processo 0001234-56.2026.8.26.0100"
+  },
+  {
+    "name": "toll-free number",
+    "text": "Ligue 0800 123 4567",
+    "masked": "Ligue 0800 123 4567"
+  },
+  {
+    "name": "phone without area code",
+    "text": "Ligue 98888-7777 ou 3333-4444",
+    "masked": "Ligue 98888-7777 ou 3333-4444"
+  },
+  {
+    "name": "letters where a phone separator would be",
+    "text": "Bloco 11A98888-7777 e (11)x98888-7777",
+    "masked": "Bloco 11A98888-7777 e (11)x98888-7777"
+  },
+  {
+    "name": "letter where the cpf hyphen would be",
+    "text": "Código 123.456.789A00",
+    "masked": "Código 123.456.789A00"
+  },
+  {
+    "name": "ip address",
+    "text": "IP 192.168.100.10",
+    "masked": "IP 192.168.100.10"
+  },
+  {
+    "name": "numbers in a table row",
+    "text": "140 135 175 20 | 100 200 300 40",
+    "masked": "140 135 175 20 | 100 200 300 40"
+  },
+  {
+    "name": "article list",
+    "text": "Art. 5, 10.1, 10.2 e 11.12.13",
+    "masked": "Art. 5, 10.1, 10.2 e 11.12.13"
+  },
+  {
+    "name": "payment slip",
+    "text": "23793.38128 60007.827136 95000.063305 9 75520000370000",
+    "masked": "23793.38128 60007.827136 95000.063305 9 75520000370000"
+  },
+  {
+    "name": "price with an at sign",
+    "text": "10@15.90 e 3 @ 2,50",
+    "masked": "10@15.90 e 3 @ 2,50"
+  },
+  {
+    "name": "social handle",
+    "text": "Siga @atrio.example",
+    "masked": "Siga @atrio.example"
+  },
+  {
+    "name": "name without a domain",
+    "text": "ana@portaria",
+    "masked": "ana@portaria"
+  },
+  {
+    "name": "text already masked",
+    "text": "[CPF] [telefone] [e-mail] [número pessoal]",
+    "masked": "[CPF] [telefone] [e-mail] [número pessoal]"
+  },
+  {
+    "name": "empty text",
+    "text": "",
+    "masked": ""
+  },
+  {
+    "name": "text with emoji and accents",
+    "text": "🏢 Até às 22h, não é permitido 🏢",
+    "masked": "🏢 Até às 22h, não é permitido 🏢"
+  },
+  {
+    "name": "phone with an unusual start 11 2012-3456",
+    "text": "Ligue 11 2012-3456, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11-2099-4444",
+    "text": "Ligue 11-2099-4444, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 21 2025-1234",
+    "text": "Ligue 21 2025-1234, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11/2012-3456",
+    "text": "Ligue 11/2012-3456, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11.2012-3456",
+    "text": "Ligue 11.2012-3456, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11 2025-1999",
+    "text": "Ligue 11 2025-1999, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11 2099-2026",
+    "text": "Ligue 11 2099-2026, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11 9 2012-3456",
+    "text": "Ligue 11 9 2012-3456, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11 9.2012-3456",
+    "text": "Ligue 11 9.2012-3456, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11 9-2012-3456",
+    "text": "Ligue 11 9-2012-3456, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 11 9 2012 3456",
+    "text": "Ligue 11 9 2012 3456, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 005511 98888-7777",
+    "text": "Ligue 005511 98888-7777, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 0055 11 3333-4444",
+    "text": "Ligue 0055 11 3333-4444, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone with an unusual start 0055(11)3333-4444",
+    "text": "Ligue 0055(11)3333-4444, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "phone glued after contract and year",
+    "text": "Contrato 001/2024-11 98888-7777",
+    "masked": "Contrato 001/2024-[telefone]"
+  },
+  {
+    "name": "phone glued after item number",
+    "text": "2.11 98888-7777",
+    "masked": "2.[telefone]"
+  },
+  {
+    "name": "phone glued after unit and colon",
+    "text": "Unidade 52:11 98888-7777",
+    "masked": "Unidade 52:[telefone]"
+  },
+  {
+    "name": "phone glued after unit and hyphens",
+    "text": "Unidade 3-52-11 98888-7777",
+    "masked": "Unidade 3-52-[telefone]"
+  },
+  {
+    "name": "phone glued after time and hyphen",
+    "text": "10:30-11 98888-7777",
+    "masked": "10:30-[telefone]"
+  },
+  {
+    "name": "phone after a number shaped like a cnpj ending",
+    "text": "11 3333-4444/7777-11 98888-7777",
+    "masked": "[telefone]/7777-[telefone]"
+  },
+  {
+    "name": "cnpj with only the end punctuated before a number",
+    "text": "CNPJ 12345678/0001-90 98888-7777",
+    "masked": "CNPJ 12345678/0001-90 98888-7777"
+  },
+  {
+    "name": "cpf before a glued number that is not a year",
+    "text": "123.456.789-00.0055",
+    "masked": "[CPF].0055"
+  },
+  {
+    "name": "phone after a comma and with hyphens",
+    "text": "Unidade 52,11-98888-7777",
+    "masked": "Unidade 52,[telefone]"
+  },
+  {
+    "name": "eleven digits before a comma and a number",
+    "text": "CPF 12345678900,52 anos",
+    "masked": "CPF [número pessoal],52 anos"
+  },
+  {
+    "name": "eleven digits after an item number",
+    "text": "1.12345678900",
+    "masked": "1.[número pessoal]"
+  },
+  {
+    "name": "cpf after an amount",
+    "text": "Pagou R$ 120.000.000 ao CPF 123.456.789-00",
+    "masked": "Pagou R$ 120.000.000 ao CPF [CPF]"
+  },
+  {
+    "name": "phone in a messaging link",
+    "text": "wa.me/5511988887777?text=oi",
+    "masked": "wa.me/[telefone]?text=oi"
+  },
+  {
+    "name": "phone after an amount",
+    "text": "R$ 50,00 (11) 98888-7777 e R$ 50 11 98888-7777",
+    "masked": "R$ 50,00 [telefone] e R$ 50 [telefone]"
+  },
+  {
+    "name": "cnpj that starts like an international call",
+    "text": "CNPJ 00551234000190",
+    "masked": "CNPJ 00551234000190"
+  },
+  {
+    "name": "cnpj that starts like an international call, with a hyphen",
+    "text": "CNPJ 005535771482-95",
+    "masked": "CNPJ 005535771482-95"
+  },
+  {
+    "name": "cnpj that starts with 55",
+    "text": "CNPJ 55119888877770",
+    "masked": "CNPJ 55119888877770"
+  },
+  {
+    "name": "policy that starts like an international call",
+    "text": "Apólice 0055.1234.5678",
+    "masked": "Apólice 0055.1234.5678"
+  },
+  {
+    "name": "long policy that starts like an international call",
+    "text": "Apólice 005511988887777",
+    "masked": "Apólice 005511988887777"
+  },
+  {
+    "name": "amount before a percentage",
+    "text": "Cobertura de R$ 120.000.000 - 10% de franquia",
+    "masked": "Cobertura de R$ 120.000.000 - 10% de franquia"
+  },
+  {
+    "name": "amount divided by months",
+    "text": "R$ 120.000.000/12 meses",
+    "masked": "R$ 120.000.000/12 meses"
+  },
+  {
+    "name": "amount broken before the installments",
+    "text": "R$ 120.000.000 -\n10 parcelas",
+    "masked": "R$ 120.000.000 -\n10 parcelas"
+  },
+  {
+    "name": "amount with a hyphen",
+    "text": "R$ 100.000.000-00",
+    "masked": "R$ 100.000.000-00"
+  },
+  {
+    "name": "amount glued to the currency",
+    "text": "R$120.000.000 - 10%",
+    "masked": "R$120.000.000 - 10%"
+  },
+  {
+    "name": "amount in dollars",
+    "text": "US$ 120.000.000 - 10%",
+    "masked": "US$ 120.000.000 - 10%"
+  },
+  {
+    "name": "amount after a line break",
+    "text": "R$\n120.000.000/12",
+    "masked": "R$\n120.000.000/12"
+  },
+  {
+    "name": "amount without dots and with a hyphen",
+    "text": "R$ 120000000-10",
+    "masked": "R$ 120000000-10"
+  },
+  {
+    "name": "percentage after an amount without currency",
+    "text": "De 100.000.000 a 120.000.000 - 10%",
+    "masked": "De 100.000.000 a 120.000.000 - 10%"
+  },
+  {
+    "name": "eleven digit amount",
+    "text": "R$ 12345678901",
+    "masked": "R$ 12345678901"
+  },
+  {
+    "name": "small amount before a phone without area code",
+    "text": "R$ 50 98888-7777 e R$ 50 3333-4444",
+    "masked": "R$ 50 98888-7777 e R$ 50 3333-4444"
+  },
+  {
+    "name": "date with one digit month before a number",
+    "text": "5/1/26 98888-7777",
+    "masked": "5/1/26 98888-7777"
+  },
+  {
+    "name": "time with seconds before a number",
+    "text": "10:30:15 98888-7777",
+    "masked": "10:30:15 98888-7777"
+  },
+  {
+    "name": "year range with hyphens",
+    "text": "10-2025-2026",
+    "masked": "10-2025-2026"
+  },
+  {
+    "name": "date with dots and a hyphen",
+    "text": "10.9.2026-1000",
+    "masked": "10.9.2026-1000"
+  },
+  {
+    "name": "date with hyphens and one digit month",
+    "text": "10-9-2026 1000",
+    "masked": "10-9-2026 1000"
+  },
+  {
+    "name": "policy with a longer dotted number",
+    "text": "Apólice 71.12.98888-7777",
+    "masked": "Apólice 71.12.98888-7777"
+  },
+  {
+    "name": "policy with eleven digits after a dot",
+    "text": "Apólice 71.12345678901",
+    "masked": "Apólice 71.12345678901"
+  },
+  {
+    "name": "emoji beside personal data",
+    "text": "🏢123.456.789-00🏢ana@example.com🏢",
+    "masked": "🏢[CPF]🏢[e-mail]🏢"
+  },
+  {
+    "name": "date before a hyphen and an amount",
+    "text": "Taxa 10/12/2026 - 1500,00",
+    "masked": "Taxa 10/12/2026 - 1500,00"
+  },
+  {
+    "name": "date before a hyphen and a whole amount",
+    "text": "10/12/2026 - 1500 reais",
+    "masked": "10/12/2026 - 1500 reais"
+  },
+  {
+    "name": "date with hyphens before a hyphen and an amount",
+    "text": "10-12-2026 - 1500,00",
+    "masked": "10-12-2026 - 1500,00"
+  },
+  {
+    "name": "date with dots before a hyphen and an amount",
+    "text": "10.12.2026 - 1500,00",
+    "masked": "10.12.2026 - 1500,00"
+  },
+  {
+    "name": "date before a line break, a hyphen and an amount",
+    "text": "10/12/2026\n- 1500,00",
+    "masked": "10/12/2026\n- 1500,00"
+  },
+  {
+    "name": "date and time without a colon",
+    "text": "10/12/2026-1930",
+    "masked": "10/12/2026-1930"
+  },
+  {
+    "name": "date and time without a colon, with an en dash",
+    "text": "10/12/2026 – 1930",
+    "masked": "10/12/2026 – 1930"
+  },
+  {
+    "name": "date and time with h",
+    "text": "10/12/2026 - 1930h",
+    "masked": "10/12/2026 - 1930h"
+  },
+  {
+    "name": "month and year before a hyphen and an amount",
+    "text": "Condomínio 12/2026 - 1500,00",
+    "masked": "Condomínio 12/2026 - 1500,00"
+  },
+  {
+    "name": "month and year before a hyphen and another amount",
+    "text": "05/2025 - 4350,00",
+    "masked": "05/2025 - 4350,00"
+  },
+  {
+    "name": "date before a phone without area code",
+    "text": "10/12/2026 - 5555-1234",
+    "masked": "10/12/2026 - 5555-1234"
+  },
+  {
+    "name": "month and year with a space before an amount",
+    "text": "10 2026 - 1500",
+    "masked": "10 2026 - 1500"
+  },
+  {
+    "name": "phone after a date and a hyphen",
+    "text": "10/12/2026 - 11 3333-4444",
+    "masked": "10/12/2026 - [telefone]"
+  },
+  {
+    "name": "mobile after a date and a glued hyphen",
+    "text": "10/12/2026-11 98888-7777",
+    "masked": "10/12/2026-[telefone]"
+  },
+  {
+    "name": "phone 11 3333 - 4444",
+    "text": "Ligue 11 3333 - 4444, ramal 2.",
+    "masked": "Ligue [telefone], ramal 2."
+  },
+  {
+    "name": "mobile that looks like a year 11 9 2025 2026",
+    "text": "Ligue 11 9 2025 2026, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "postal code before a number",
+    "text": "CEP 01310-011 3333-4444",
+    "masked": "CEP 01310-011 3333-4444"
+  },
+  {
+    "name": "cnpj with letters before a number",
+    "text": "CNPJ 12.ABC.345/01DE-35 98888-7777",
+    "masked": "CNPJ 12.ABC.345/01DE-35 98888-7777"
+  },
+  {
+    "name": "contract with leading zeros before a number",
+    "text": "Contrato 001/2024-1500",
+    "masked": "Contrato 001/2024-1500"
+  },
+  {
+    "name": "contract with four digits and a sequence",
+    "text": "Contrato 5512/2024-0033",
+    "masked": "Contrato 5512/2024-0033"
+  },
+  {
+    "name": "amount before a hyphen and a number",
+    "text": "R$ 787,50-98888-7777",
+    "masked": "R$ 787,50-98888-7777"
+  },
+  {
+    "name": "phone form accepted as a limit: space around the hyphen",
+    "text": "Ligue 11 2012 - 3456",
+    "masked": "Ligue 11 2012 - 3456"
+  },
+  {
+    "name": "month and year accepted as a limit: no space around the hyphen",
+    "text": "12/2026-1500",
+    "masked": "[telefone]"
+  },
+  {
+    "name": "mobile with mixed separators 22-9.2012 3456",
+    "text": "Ligue 22-9.2012 3456, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "mobile with hyphens 22-9-2072-9003",
+    "text": "Ligue 22-9-2072-9003, ramal 2",
+    "masked": "Ligue [telefone], ramal 2"
+  },
+  {
+    "name": "policy with dots before a hyphen and a date",
+    "text": "Apólice 0026.114.000873-27/12/2026",
+    "masked": "Apólice 0026.114.000873-27/12/2026"
+  },
+  {
+    "name": "phone in parentheses after a time ending in 55",
+    "text": "10:55 (11) 98888-7777",
+    "masked": "10:55 [telefone]"
+  },
+  {
+    "name": "phone in parentheses after an amount ending in 55",
+    "text": "R$ 100,55 (11) 98888-7777",
+    "masked": "R$ 100,55 [telefone]"
+  }
+]
