@@ -20,6 +20,15 @@ Transformar um PDF em um documento normalizado, sem perder texto em silêncio. O
 - Cada recusa tem um código estável em português maiúsculo, como `ARQUIVO_COM_SENHA`, e nunca derruba o processamento dos outros arquivos.
 - O texto do documento é dado. Nada nele muda o comportamento do código.
 
+## Regra simples para o artigo
+
+Decidido em 27/12/2026, depois de 3 revisões em que cada regra nova falhou em outro formato de PDF.
+
+- **Fecho e assinatura:** só existem no fim do documento, sem nenhum artigo, cláusula, item ou texto de regra depois. Em qualquer outro lugar, o texto continua no artigo em que está. Na dúvida, mantenha o número do artigo.
+- **Margem direita:** medida pelas linhas do próprio corpo do texto. Não suponha que é igual à esquerda, nem conte timbre e títulos.
+- Uma citação no meio da frase ("Art. 9 da Lei") não abre um artigo, na mesma página ou na seguinte.
+- Prefira retirar regras a acrescentar exceções. Os casos das revisões anteriores continuam valendo.
+
 ## Testes
 
 - Use os 50 PDFs de `corpus/predios`, só para leitura.
