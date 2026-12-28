@@ -24,7 +24,9 @@
       "title": "Ler tabelas sem bordas",
       "kind": "ingestion",
       "risk": "normal",
-      "dependsOn": ["01-read-pdfs"],
+      "dependsOn": [
+        "01-read-pdfs"
+      ],
       "prompt": ".docs/prompts/02-read-borderless-tables.md",
       "acceptance": [
         "QUANDO as 10 tabelas sem bordas do corpus são lidas, ENTÃO todas as células são iguais às do texto de origem",
@@ -54,7 +56,9 @@
       "title": "Dividir em trechos",
       "kind": "ingestion",
       "risk": "normal",
-      "dependsOn": ["02-read-borderless-tables"],
+      "dependsOn": [
+        "02-read-borderless-tables"
+      ],
       "prompt": ".docs/prompts/04-split-into-chunks.md",
       "acceptance": [
         "QUANDO os 50 documentos são divididos, ENTÃO todo o texto dos blocos está em algum trecho",
@@ -71,7 +75,10 @@
       "title": "Liberar e excluir documentos",
       "kind": "ingestion",
       "risk": "high",
-      "dependsOn": ["03-mask-personal-data", "04-split-into-chunks"],
+      "dependsOn": [
+        "03-mask-personal-data",
+        "04-split-into-chunks"
+      ],
       "prompt": ".docs/prompts/05-publish-and-delete.md",
       "acceptance": [
         "QUANDO o comando local processa o corpus, ENTÃO os 50 documentos são liberados e o relatório é gravado",
@@ -82,6 +89,23 @@
         "QUANDO um documento é excluído, ENTÃO some das leituras na hora e não volta depois de restaurar uma cópia antiga",
         "QUANDO passam 30 dias da exclusão, ENTÃO todas as versões, textos e trechos são apagados; antes disso, a exclusão pode ser desfeita",
         "QUANDO as atas restritas são liberadas, ENTÃO nenhum CPF, telefone ou e-mail aparece em trechos, blocos, relatório ou registros"
+      ]
+    },
+    {
+      "id": "06-allow-resubmission",
+      "title": "Permitir reenvio depois da remoção",
+      "kind": "ingestion",
+      "risk": "high",
+      "dependsOn": [
+        "05-publish-and-delete"
+      ],
+      "prompt": ".docs/prompts/06-allow-resubmission.md",
+      "acceptance": [
+        "QUANDO um documento excluído é reenviado antes da remoção definitiva, ENTÃO fica bloqueado, também com outro nome no mesmo prédio",
+        "QUANDO é reenviado depois da remoção definitiva, ENTÃO entra como documento novo, só com o tipo e o acesso do novo envio",
+        "QUANDO a remoção falha no meio, ENTÃO o reenvio continua bloqueado até ela terminar",
+        "QUANDO uma cópia antiga é restaurada depois do reenvio, ENTÃO nada do documento excluído volta, e o documento novo continua no ar",
+        "QUANDO o documento reenviado é excluído de novo, ENTÃO some na hora, e os 30 dias contam da nova exclusão"
       ]
     }
   ]
