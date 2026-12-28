@@ -577,7 +577,7 @@
   {
     "name": "cnpj before a number",
     "text": "CNPJ 12.345.678/0001-90 98888-7777",
-    "masked": "CNPJ 12.345.678/0001-90 98888-7777"
+    "masked": "CNPJ 12.345.678/0001-90 [telefone]"
   },
   {
     "name": "small amount",
@@ -607,7 +607,7 @@
   {
     "name": "amounts in a row",
     "text": "4.350,00 1.980,00 98888-7777",
-    "masked": "4.350,00 1.980,00 98888-7777"
+    "masked": "4.350,00 1.980,00 [telefone]"
   },
   {
     "name": "amount range",
@@ -647,17 +647,17 @@
   {
     "name": "short date before a number",
     "text": "10/05/26 98888-7777",
-    "masked": "10/05/26 98888-7777"
+    "masked": "10/05/26 [telefone]"
   },
   {
     "name": "short date with hyphens before a number",
     "text": "10-05-26 98888-7777",
-    "masked": "10-05-26 98888-7777"
+    "masked": "10-05-26 [telefone]"
   },
   {
     "name": "iso date before a number",
     "text": "2026-12-27 98888-7777",
-    "masked": "2026-12-27 98888-7777"
+    "masked": "2026-12-27 [telefone]"
   },
   {
     "name": "year range after a day",
@@ -677,12 +677,12 @@
   {
     "name": "time before a number",
     "text": "10:30 98888-7777",
-    "masked": "10:30 98888-7777"
+    "masked": "10:30 [telefone]"
   },
   {
     "name": "hour with h before a number",
     "text": "10h30 98888-7777",
-    "masked": "10h30 98888-7777"
+    "masked": "10h30 [telefone]"
   },
   {
     "name": "cep",
@@ -777,12 +777,12 @@
   {
     "name": "phone without area code",
     "text": "Ligue 98888-7777 ou 3333-4444",
-    "masked": "Ligue 98888-7777 ou 3333-4444"
+    "masked": "Ligue [telefone] ou 3333-4444"
   },
   {
     "name": "letters where a phone separator would be",
     "text": "Bloco 11A98888-7777 e (11)x98888-7777",
-    "masked": "Bloco 11A98888-7777 e (11)x98888-7777"
+    "masked": "Bloco 11A[telefone] e (11)x[telefone]"
   },
   {
     "name": "letter where the cpf hyphen would be",
@@ -942,7 +942,7 @@
   {
     "name": "cnpj with only the end punctuated before a number",
     "text": "CNPJ 12345678/0001-90 98888-7777",
-    "masked": "CNPJ 12345678/0001-90 98888-7777"
+    "masked": "CNPJ 12345678/0001-90 [telefone]"
   },
   {
     "name": "cpf before a glued number that is not a year",
@@ -1057,17 +1057,17 @@
   {
     "name": "small amount before a phone without area code",
     "text": "R$ 50 98888-7777 e R$ 50 3333-4444",
-    "masked": "R$ 50 98888-7777 e R$ 50 3333-4444"
+    "masked": "R$ 50 [telefone] e R$ 50 3333-4444"
   },
   {
     "name": "date with one digit month before a number",
     "text": "5/1/26 98888-7777",
-    "masked": "5/1/26 98888-7777"
+    "masked": "5/1/26 [telefone]"
   },
   {
     "name": "time with seconds before a number",
     "text": "10:30:15 98888-7777",
-    "masked": "10:30:15 98888-7777"
+    "masked": "10:30:15 [telefone]"
   },
   {
     "name": "year range with hyphens",
@@ -1187,7 +1187,7 @@
   {
     "name": "cnpj with letters before a number",
     "text": "CNPJ 12.ABC.345/01DE-35 98888-7777",
-    "masked": "CNPJ 12.ABC.345/01DE-35 98888-7777"
+    "masked": "CNPJ 12.ABC.345/01DE-35 [telefone]"
   },
   {
     "name": "contract with leading zeros before a number",
@@ -1238,5 +1238,175 @@
     "name": "phone in parentheses after an amount ending in 55",
     "text": "R$ 100,55 (11) 98888-7777",
     "masked": "R$ 100,55 [telefone]"
+  },
+  {
+    "name": "mobile without area code",
+    "text": "Ligue 98888-7777.",
+    "masked": "Ligue [telefone]."
+  },
+  {
+    "name": "mobile without area code in parentheses",
+    "text": "Ana (98888-7777) avisou",
+    "masked": "Ana ([telefone]) avisou"
+  },
+  {
+    "name": "mobile without area code glued to words",
+    "text": "Tel:98888-7777ou cel98888-7777",
+    "masked": "Tel:[telefone]ou cel[telefone]"
+  },
+  {
+    "name": "mobile without area code with an en dash",
+    "text": "Ligue 98888–7777",
+    "masked": "Ligue [telefone]"
+  },
+  {
+    "name": "mobile without area code with spaces around the hyphen",
+    "text": "Ligue 98888 - 7777",
+    "masked": "Ligue [telefone]"
+  },
+  {
+    "name": "mobile without area code broken at the hyphen",
+    "text": "Ligue 98888-\n7777 ou 97777\n-6666",
+    "masked": "Ligue [telefone] ou [telefone]"
+  },
+  {
+    "name": "mobiles without area code separated by a space",
+    "text": "98888-7777 97777-6666",
+    "masked": "[telefone] [telefone]"
+  },
+  {
+    "name": "mobiles without area code separated by a slash",
+    "text": "98888-7777/97777-6666",
+    "masked": "[telefone]/[telefone]"
+  },
+  {
+    "name": "mobiles without area code separated by a slash, with spaces around the hyphens",
+    "text": "98888 - 7777/97777 - 6666",
+    "masked": "[telefone]/[telefone]"
+  },
+  {
+    "name": "mobiles without area code separated by a line break",
+    "text": "98888-7777\n97777-6666",
+    "masked": "[telefone]\n[telefone]"
+  },
+  {
+    "name": "mobile without area code beside a landline",
+    "text": "3333-4444/98888-7777/3333-4444",
+    "masked": "3333-4444/[telefone]/3333-4444"
+  },
+  {
+    "name": "mobile without area code after a phone",
+    "text": "(11) 3333-4444/98888-7777",
+    "masked": "[telefone]/[telefone]"
+  },
+  {
+    "name": "mobile without area code after a date and a time",
+    "text": "Em 27/12/2026 às 10h30, 98888-7777",
+    "masked": "Em 27/12/2026 às 10h30, [telefone]"
+  },
+  {
+    "name": "mobile shape with a digit before or after",
+    "text": "198888-7777 e 98888-77771",
+    "masked": "198888-7777 e 98888-77771"
+  },
+  {
+    "name": "mobile shape right after the currency",
+    "text": "R$ 98888-7777",
+    "masked": "R$ 98888-7777"
+  },
+  {
+    "name": "mobile shape inside a policy",
+    "text": "Apólice 98888-7777.2026 e 123.98888-7777",
+    "masked": "Apólice 98888-7777.2026 e 123.98888-7777"
+  },
+  {
+    "name": "mobile shape inside a contract",
+    "text": "Contrato 2026/98888-7777, 98888-7777/26 e 98888-7777-1",
+    "masked": "Contrato 2026/98888-7777, 98888-7777/26 e 98888-7777-1"
+  },
+  {
+    "name": "mobile shape inside an amount",
+    "text": "1500,98888-7777 e 98888-7777,50",
+    "masked": "1500,98888-7777 e 98888-7777,50"
+  },
+  {
+    "name": "postal code that starts with nine",
+    "text": "CEP 90010-150 e 90.010-150",
+    "masked": "CEP 90010-150 e 90.010-150"
+  },
+  {
+    "name": "landline without area code and a period",
+    "text": "Ligue 3333-4444 no período 2025-2026",
+    "masked": "Ligue 3333-4444 no período 2025-2026"
+  },
+  {
+    "name": "five digits that do not start with nine",
+    "text": "Código 88888-7777",
+    "masked": "Código 88888-7777"
+  },
+  {
+    "name": "mobile without area code and without a hyphen",
+    "text": "988887777 e 98888 7777",
+    "masked": "988887777 e 98888 7777"
+  },
+  {
+    "name": "mobile shape after a contract number and a hyphen",
+    "text": "Contrato 12-2025-98765-4321 e nº 05-2024-98765-4321",
+    "masked": "Contrato 12-2025-98765-4321 e nº 05-2024-98765-4321"
+  },
+  {
+    "name": "mobile shape after a contract number and a slash",
+    "text": "Contrato 12-2025/98765-4321 e 2025-0012/98765-4321",
+    "masked": "Contrato 12-2025/98765-4321 e 2025-0012/98765-4321"
+  },
+  {
+    "name": "mobile shape before a year and sequence",
+    "text": "Contrato 98765-4321/2025-0012 e 98765-4321-2025-0012",
+    "masked": "Contrato 98765-4321/2025-0012 e 98765-4321-2025-0012"
+  },
+  {
+    "name": "mobile shape glued to a date with hyphens",
+    "text": "27-12-2026-98888-7777, 27-12-2026/98888-7777 e 98888-7777/27-12-2026",
+    "masked": "27-12-2026-98888-7777, 27-12-2026/98888-7777 e 98888-7777/27-12-2026"
+  },
+  {
+    "name": "mobile shape glued to a period",
+    "text": "2025-2026/98888-7777, 98888-7777/2025-2026 e 2025-2026-98888-7777",
+    "masked": "2025-2026/98888-7777, 98888-7777/2025-2026 e 2025-2026-98888-7777"
+  },
+  {
+    "name": "mobile shape after a policy with the shape of a landline",
+    "text": "Apólice 1234-5678-98765-4321 e 3234-5678-98765-4321",
+    "masked": "Apólice 1234-5678-98765-4321 e 3234-5678-98765-4321"
+  },
+  {
+    "name": "mobile shapes joined by a hyphen, a dot or a comma",
+    "text": "98888-7777-97777-6666, 98888-7777.97777-6666 e 98888-7777,97777-6666",
+    "masked": "98888-7777-97777-6666, 98888-7777.97777-6666 e 98888-7777,97777-6666"
+  },
+  {
+    "name": "mobile shape beside a longer number with the shape of a phone",
+    "text": "123-98765-4321/97777-6666 e 97777-6666/98765-4321-1",
+    "masked": "123-98765-4321/97777-6666 e 97777-6666/98765-4321-1"
+  },
+  {
+    "name": "three mobiles without area code separated by slashes",
+    "text": "98888-7777/97777-6666/96666-5555",
+    "masked": "[telefone]/[telefone]/[telefone]"
+  },
+  {
+    "name": "landline before a mobile without area code",
+    "text": "3333-4444/98888-7777",
+    "masked": "3333-4444/[telefone]"
+  },
+  {
+    "name": "landline after a mobile without area code",
+    "text": "98888-7777/3333-4444",
+    "masked": "[telefone]/3333-4444"
+  },
+  {
+    "name": "two mobiles without area code broken after the hyphens",
+    "text": "98888-\n7777/97777-\n6666",
+    "masked": "[telefone]/[telefone]"
   }
 ]
