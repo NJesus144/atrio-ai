@@ -29,6 +29,15 @@ Decidido em 27/12/2026, depois de 3 revisões em que cada regra nova falhou em o
 - Uma citação no meio da frase ("Art. 9 da Lei") não abre um artigo, na mesma página ou na seguinte.
 - Prefira retirar regras a acrescentar exceções. Os casos das revisões anteriores continuam valendo.
 
+### Limite aceito
+
+Aceito pela pessoa em 28/12/2026, até a fase 1B, antes de ler PDFs que não foram criados por nós.
+
+- **O que é:** um texto que se repete na mesma altura, perto da borda da folha, em mais de uma página, pode ser tomado por timbre ou rodapé e ficar com o número do artigo anterior.
+- **Exemplos:** data e assinatura no pé de um contrato e do anexo dele; título e texto de uma seção na última página curta de um contrato em duas vias.
+- **O que não está aceito:** perder texto, ou errar o número do artigo nos 50 PDFs do corpus.
+- Não corrija esse caso nesta tarefa.
+
 ## Testes
 
 - Use os 50 PDFs de `corpus/predios`, só para leitura.
