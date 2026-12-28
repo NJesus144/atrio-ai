@@ -69,6 +69,8 @@ class Block:
     row_pages: tuple[int, ...] = ()
     source_text: str = ""
     doubts: tuple[Doubt, ...] = ()
+    # Espaços de `text` que eram quebras de linha na folha.
+    breaks: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)

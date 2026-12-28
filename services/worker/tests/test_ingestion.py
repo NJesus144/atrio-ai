@@ -1,5 +1,6 @@
 import hashlib
 import io
+import logging
 import re
 from collections import Counter
 from collections.abc import Callable
@@ -13,6 +14,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Image as Picture
 from reportlab.platypus import Table, TableStyle
+from shared_reading import read_once
 
 from atrio_worker.ingestion import Block, Document, Refusal, RefusedFile, Skipped, SkipReason, read_pdf
 
@@ -24,7 +26,7 @@ Draw = Callable[[Canvas], None]
 
 @pytest.fixture(scope="module")
 def corpus() -> dict[Path, Document]:
-    return {path: read_pdf(path.read_bytes()) for path in PDFS}
+    return {path: read_once(path.read_bytes()) for path in PDFS}
 
 
 def make_pdf(*pages: Draw, encrypt: str | None = None) -> bytes:
@@ -1019,3 +1021,16 @@ def test_marks_the_letterhead_blocks() -> None:
         ("Administradora Modelo", True),
         ("Segunda folha.", False),
     ]
+
+
+@pytest.mark.parametrize("name", ["pdfminer.pdfinterp", "pdfplumber.page", "pypdfium2"])
+def test_the_reader_libraries_do_not_write_to_the_logs(name: str) -> None:
+    assert not logging.getLogger(name).isEnabledFor(logging.CRITICAL)
+
+
+def test_a_block_knows_where_its_lines_broke() -> None:
+    block = read_pdf(
+        make_pdf(lines("O acesso ao salão é", "feito pela portaria", "social.", step=14))
+    ).blocks[0]
+    assert [block.text[at] for at in block.breaks] == [" ", " "]
+    assert block.text[: block.breaks[0]] == "O acesso ao salão é"

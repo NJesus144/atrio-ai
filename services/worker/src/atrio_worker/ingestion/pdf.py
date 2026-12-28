@@ -1,10 +1,11 @@
 import hashlib
 import io
+import logging
 import re
 from collections import Counter
 from dataclasses import dataclass, replace
 from functools import cache
-from itertools import pairwise
+from itertools import accumulate, pairwise
 from statistics import median
 from typing import Any
 
@@ -26,6 +27,10 @@ from atrio_worker.ingestion.document import (
 )
 from atrio_worker.ingestion.patterns import ARTICLE, ITEM_START, LONE_LABEL, NAMED_HEADING
 from atrio_worker.ingestion.tables import PARAGRAPH_GAP, Line, find_tables, make_lines, may_be_split
+
+# Os avisos dos leitores podem citar o conteúdo do arquivo.
+for _library in ("pdfminer", "pdfplumber", "pypdfium2"):
+    logging.getLogger(_library).setLevel(logging.CRITICAL + 1)
 
 MAX_BYTES = 20 * 1024 * 1024
 MAX_PAGES = 200
@@ -203,6 +208,7 @@ def _read(content: bytes) -> Document:
                         first.row_pages,
                         first.source_text,
                         first.doubts,
+                        _breaks(group),
                     )
                 )
 
@@ -235,6 +241,11 @@ def _is_subject(flow: list[list[_Element]], position: int) -> bool:
 
 def _text(group: list[_Element]) -> str:
     return " ".join(element.text for element in group)
+
+
+def _breaks(group: list[_Element]) -> tuple[int, ...]:
+    ends = accumulate(len(element.text) + 1 for element in group[:-1])
+    return tuple(end - 1 for end in ends)
 
 
 def _is_open(paragraph: list[_Element], following: _Element, margin: float) -> bool:
