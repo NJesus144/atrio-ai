@@ -26,7 +26,15 @@ from atrio_worker.ingestion.document import (
     SkipReason,
 )
 from atrio_worker.ingestion.patterns import ARTICLE, ITEM_START, LONE_LABEL, NAMED_HEADING
-from atrio_worker.ingestion.tables import PARAGRAPH_GAP, Line, find_tables, make_lines, may_be_split
+from atrio_worker.ingestion.tables import (
+    PARAGRAPH_GAP,
+    BorderedCell,
+    Line,
+    find_tables,
+    has_split_word,
+    make_lines,
+    may_be_split,
+)
 
 # Os avisos dos leitores podem citar o conteúdo do arquivo.
 for _library in ("pdfminer", "pdfplumber", "pypdfium2"):
@@ -410,6 +418,11 @@ def _elements(page: Any, tables: list[Any], lines: list[dict[str, Any]], body_si
         cells = table.extract(x_tolerance=X_TOLERANCE)
         rows = tuple(tuple(" ".join((cell or "").split()) for cell in row) for row in cells)
         _, top, right, bottom = table.bbox
+        doubts: tuple[Doubt, ...] = ()
+        if any(None in row for row in cells):
+            doubts += (Doubt.MERGED_CELLS,)
+        if has_split_word(_bordered_cells(page, table), X_TOLERANCE):
+            doubts += (Doubt.SPLIT_WORD,)
         elements.append(
             _Element(
                 "table",
@@ -421,20 +434,35 @@ def _elements(page: Any, tables: list[Any], lines: list[dict[str, Any]], body_si
                 right,
                 row_pages=(page.page_number,) * len(rows),
                 source_text=_text_inside(page, table.bbox),
-                doubts=(Doubt.MERGED_CELLS,) if any(None in row for row in cells) else (),
+                doubts=doubts,
             )
         )
     return sorted(elements, key=lambda element: element.top)
 
 
 def _text_inside(page: Any, box: tuple[float, float, float, float]) -> str:
-    x0, top, x1, bottom = box
-
     def is_inside(obj: dict[str, Any]) -> bool:
-        x, y = (obj["x0"] + obj["x1"]) / 2, (obj["top"] + obj["bottom"]) / 2
-        return x0 <= x < x1 and top <= y < bottom
+        return _is_inside(obj, box)
 
     return page.filter(is_inside).extract_text(x_tolerance=X_TOLERANCE)
+
+
+def _is_inside(obj: dict[str, Any], box: tuple[float, float, float, float]) -> bool:
+    x0, top, x1, bottom = box
+    x, y = (obj["x0"] + obj["x1"]) / 2, (obj["top"] + obj["bottom"]) / 2
+    return x0 <= x < x1 and top <= y < bottom
+
+
+def _bordered_cells(page: Any, table: Any) -> list[BorderedCell]:
+    chars = [char for char in page.chars if _is_inside(char, table.bbox)]
+    cells: list[BorderedCell] = []
+    for row in table.rows:
+        _, top, _, bottom = row.bbox
+        band = [char for char in chars if top <= (char["top"] + char["bottom"]) / 2 < bottom]
+        cells += [
+            (box[0], box[2], [char for char in band if _is_inside(char, box)]) for box in row.cells if box
+        ]
+    return cells
 
 
 def _table_text(rows: tuple[tuple[str, ...], ...]) -> str:

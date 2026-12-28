@@ -240,6 +240,17 @@ def test_the_report_shows_doubtful_and_refused_tables(tmp_path: Path) -> None:
     assert "| Tabelas sem dúvida | 0 |" in report
 
 
+def test_a_table_with_a_split_word_is_published_and_reported(tmp_path: Path) -> None:
+    cells = [["Item", "Quem"], ["Poda", "Responsa\nvel"]]
+    add_building(tmp_path, "a", [entry("um")], {"um": make_pdf(table(cells, [90, 57]))})
+    result = run(tmp_path)["um"]
+    assert result.status == Status.PUBLISHED and result.version
+    [block] = [b for b in result.version.document.blocks if b.rows]
+    assert block.rows == (("Item", "Quem"), ("Poda", "Responsa vel"))
+    reason = "palavra, data ou código pode estar partido em duas linhas"
+    assert f"| a | um | 1 | tabela com dúvida | {reason} |" in write_report([result])
+
+
 def test_the_report_masks_names_and_does_not_break_the_table() -> None:
     result = Result("a", "x | 123.456.789-00\n<b>", Status.BLOCKED, Reason.PERSONAL_DATA_IN_ID)
     report = write_report([result])

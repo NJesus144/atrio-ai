@@ -28,6 +28,7 @@ LABELS: dict[StrEnum, str] = {
     Doubt.LIMITS: "início ou fim incerto",
     Doubt.CONTINUATION: "pode continuar em outra página",
     Doubt.MERGED_CELLS: "células mescladas",
+    Doubt.SPLIT_WORD: "palavra, data ou código pode estar partido em duas linhas",
     NotTable.PROSE: "texto em colunas",
     NotTable.SUMMARY: "sumário",
     NotTable.LIST: "lista",

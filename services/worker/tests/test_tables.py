@@ -31,9 +31,11 @@ def grid(
     bold: str | None = "Helvetica-Bold",
     size: float = 10,
     align: str = "LEFT",
+    first_align: str = "LEFT",
     valign: str = "TOP",
     padding: float = 3,
     side: float = 6,
+    right_side: float | None = None,
     borders: bool = False,
     repeat: int = 1,
 ) -> Flowable:
@@ -46,7 +48,7 @@ def grid(
                     fontName=bold if bold and at == 0 else font,
                     fontSize=size,
                     leading=size * 1.2,
-                    alignment=ALIGNMENTS[align if column else "LEFT"],
+                    alignment=ALIGNMENTS[align if column else first_align],
                 ),
             )
             for column, text in enumerate(row)
@@ -58,7 +60,7 @@ def grid(
         ("TOPPADDING", (0, 0), (-1, -1), padding),
         ("BOTTOMPADDING", (0, 0), (-1, -1), padding),
         ("LEFTPADDING", (0, 0), (-1, -1), side),
-        ("RIGHTPADDING", (0, 0), (-1, -1), side),
+        ("RIGHTPADDING", (0, 0), (-1, -1), side if right_side is None else right_side),
     ]
     if borders:
         style.append(("GRID", (0, 0), (-1, -1), 0.5, colors.black))
@@ -1122,3 +1124,269 @@ def test_random_tables_are_read_right_or_marked() -> None:
         exact += is_exact
         assert is_exact or all(block.doubts for block in found), f"table {number} is wrong: {rows}"
     assert exact > 140
+
+
+# Palavra, data ou código e as letras que cabem na linha: a célula corta o resto para baixo.
+BORDERED_SPLITS = [
+    ("Responsavel", 8),
+    ("Administradora", 10),
+    ("10/03/2025", 6),
+    ("12.345.678/0001-90", 9),
+    ("AP123456BCD", 7),
+    ("contato@example.com", 11),
+]
+
+
+def bordered(cell: str, available: float, *, in_header: bool = False, **style: Any) -> Block:
+    """Tabela com bordas em que a segunda coluna deixa `available` pontos para o texto."""
+    rows = [["Servico", "Dia", "Mes"], ["Limpeza", "Rui", "Maio"], ["Poda", "Ana", "Maio"]]
+    rows[0 if in_header else 1][1] = cell
+    side = style.get("side", 6)
+    widths: list[float] = [100, available + side + style.get("right_side", side), 80]
+    document = read(grid(rows, widths, borders=True, **style), text("Fim."))
+    assert_no_word_is_lost(document)
+    [table] = tables(document)
+    return table
+
+
+@pytest.mark.parametrize("align", ["LEFT", "CENTER", "RIGHT"])
+@pytest.mark.parametrize("side", [0, 2, 6])
+@pytest.mark.parametrize("in_header", [True, False])
+@pytest.mark.parametrize(("word", "fits"), BORDERED_SPLITS)
+def test_a_split_word_in_a_bordered_table_is_marked(
+    word: str, fits: int, in_header: bool, side: float, align: str
+) -> None:
+    font = "Helvetica-Bold" if in_header else "Helvetica"
+    available = stringWidth(word[:fits], font, 10) + 0.1
+
+    table = bordered(word, available, in_header=in_header, side=side, align=align)
+
+    cell = table.rows[0 if in_header else 1][1]
+    assert cell != word and cell.replace(" ", "") == word
+    assert table.doubts == (Doubt.SPLIT_WORD,)
+
+
+@pytest.mark.parametrize("word", ["Responsavel", "10/03/2025"])
+def test_every_split_point_of_a_bordered_cell_is_marked(word: str) -> None:
+    silent: list[str] = []
+    for fits in range(1, len(word)):
+        table = bordered(word, stringWidth(word[:fits], "Helvetica", 10) + 0.1)
+        if table.doubts != (Doubt.SPLIT_WORD,):
+            silent.append(table.rows[1][1])
+
+    assert silent == []
+
+
+SPACED = [
+    "Prazo combinado",
+    "Empresa de limpeza do bloco",
+    "Visita marcada para o dia 20 de maio",
+    "Sindico / Zelador do predio",
+]
+
+
+@pytest.mark.parametrize("align", ["LEFT", "CENTER", "RIGHT"])
+@pytest.mark.parametrize("side", [0, 2, 6, 14])
+def test_a_break_between_words_with_room_left_is_not_marked(side: float, align: str) -> None:
+    for phrase in SPACED:
+        # A maior palavra cabe com folga de mais de uma letra.
+        for available in (64, 90, 200):
+            table = bordered(phrase, available, side=side, align=align)
+
+            assert (table.rows[1][1], table.doubts) == (phrase, ())
+
+
+@pytest.mark.parametrize("align", ["LEFT", "CENTER", "RIGHT"])
+@pytest.mark.parametrize(("side", "right_side"), [(0, 12), (12, 0), (2, 8), (8, 2)])
+def test_a_split_is_marked_when_the_side_margins_differ(side: float, right_side: float, align: str) -> None:
+    for word, fits in BORDERED_SPLITS:
+        available = stringWidth(word[:fits], "Helvetica", 10) + 0.1
+
+        table = bordered(word, available, side=side, right_side=right_side, align=align)
+
+        assert table.doubts == (Doubt.SPLIT_WORD,)
+
+
+def test_a_short_text_far_from_the_border_is_not_taken_as_the_margin() -> None:
+    rows = [["A", "B"], ["Responsavel pela administradora", "ok"]]
+
+    [table] = tables(read(grid(rows, [140, 90], borders=True)))
+
+    assert (table.rows, table.doubts) == (as_rows(rows), ())
+
+
+@pytest.mark.parametrize("side", [0, 6])
+def test_empty_cells_and_separate_paragraphs_are_not_marked(side: float) -> None:
+    style = ParagraphStyle("cell", fontSize=10, leading=12)
+    paragraphs = [Paragraph(part, style) for part in ("Sala de reuniao", "bloco dos fundos")]
+    cells = [["Item", "Local"], ["", paragraphs], ["Salao<br/>de festas", ""]]
+    content = [
+        [Paragraph(cell, style) if isinstance(cell, str) and cell else cell for cell in row] for row in cells
+    ]
+    bordered_grid = TableStyle(
+        [("GRID", (0, 0), (-1, -1), 0.5, colors.black), ("LEFTPADDING", (0, 0), (-1, -1), side)]
+    )
+
+    [table] = tables(read(Table(content, colWidths=[90, 130], style=bordered_grid)))
+
+    assert table.rows == (
+        ("Item", "Local"),
+        ("", "Sala de reuniao bloco dos fundos"),
+        ("Salao de festas", ""),
+    )
+    assert table.doubts == ()
+
+
+@pytest.mark.parametrize("split", [True, False])
+def test_merged_cells_are_measured_by_their_own_width(split: bool) -> None:
+    style = ParagraphStyle("cell", fontSize=10, leading=12)
+    cell = Paragraph("Responsavel pela administradora", style)
+    widths = [30, 30, 80] if split else [70, 70, 80]
+    merged = Table(
+        [["A", "B", "Obs"], [cell, "", "ok"], ["C", "D", "ok"]],
+        colWidths=widths,
+        style=TableStyle([("GRID", (0, 0), (-1, -1), 0.5, colors.black), ("SPAN", (0, 1), (1, 1))]),
+    )
+
+    [table] = tables(read(merged))
+
+    expected = (Doubt.MERGED_CELLS, Doubt.SPLIT_WORD) if split else (Doubt.MERGED_CELLS,)
+    assert table.doubts == expected
+
+
+@pytest.mark.parametrize("in_header", [True, False])
+def test_a_split_on_the_next_page_of_a_bordered_table_is_marked(in_header: bool) -> None:
+    rows = [["Servico", "Dia"], *[["Limpeza", "Rui"] for _ in range(60)], ["Obra", "Responsavel"]]
+    if in_header:
+        rows = [["Servico", "Responsavel"], *[["Limpeza", "Rui"] for _ in range(60)]]
+
+    [table] = tables(read(grid(rows, [100, 60], borders=True)))
+
+    assert set(table.row_pages) == {1, 2}
+    assert table.doubts == (Doubt.SPLIT_WORD,)
+
+
+QUEM = [["Item", "Quem", "Valor"], ["Poda", "", "1.234,56"], ["Obra", "Ana", "10,00"]]
+
+
+def quem(word: str, fits: int, value_side: float = 6, neighbor: str = "1.234,56", own: str = "Ana") -> Block:
+    """Tabela em que só `word` não cabe na coluna do meio; as vizinhas têm margem e texto próprios."""
+    rows = [list(row) for row in QUEM]
+    rows[1][1], rows[1][2], rows[2][1] = word, neighbor, own
+    width = stringWidth(word[:fits], "Helvetica", 10) + 12.1
+    value_width = stringWidth("1.234,56", "Helvetica", 10) + 2 * value_side + 0.1
+    style = TableStyle(
+        [
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+            ("LEFTPADDING", (2, 0), (2, -1), value_side),
+            ("RIGHTPADDING", (2, 0), (2, -1), value_side),
+        ]
+    )
+    cell = ParagraphStyle("cell", fontSize=10, leading=12)
+    # O texto simples não quebra: invade a margem ou passa da borda.
+    content = [[Paragraph(text, cell) if at == 1 else text for at, text in enumerate(row)] for row in rows]
+    [table] = tables(read(Table(content, colWidths=[60, width, value_width], style=style)))
+    return table
+
+
+@pytest.mark.parametrize("value_side", [0, 1, 2, 3, 6])
+def test_the_margin_of_another_column_does_not_hide_a_split(value_side: float) -> None:
+    for word, fits in BORDERED_SPLITS:
+        table = quem(word, fits, value_side)
+
+        assert table.doubts == (Doubt.SPLIT_WORD,), table.rows[1][1]
+
+
+@pytest.mark.parametrize("where", ["neighbor", "own"])
+@pytest.mark.parametrize("overflow", ["9.999,0000000", "texto grande demais"])
+def test_text_that_runs_over_a_border_does_not_hide_a_split(overflow: str, where: str) -> None:
+    for word, fits in BORDERED_SPLITS:
+        texts = {"neighbor": "1.234,56", "own": "Ana", where: overflow}
+
+        table = quem(word, fits, neighbor=texts["neighbor"], own=texts["own"])
+
+        assert Doubt.SPLIT_WORD in table.doubts, table.rows[1][1]
+
+
+@pytest.mark.parametrize("lines", [1, 3])
+@pytest.mark.parametrize("align", ["LEFT", "CENTER", "RIGHT"])
+def test_a_natural_break_with_room_is_not_marked_in_a_table_aligned_alike(align: str, lines: int) -> None:
+    header = ["Servico", "Responsavel", "Prazo"]
+    cell = "Administradora contratada"
+    for room in (10, 16, 21, 30):
+        rows = [header, ["Limpeza", cell, "10 dias"], ["Poda", "Rui", "5 dias"], ["Obra", "Ana", "1 dia"]]
+        width = stringWidth("Administradora", "Helvetica", 10) + 12 + room
+        table = grid(rows[: lines + 1], [90, width, 70], borders=True, align=align, first_align=align)
+
+        [found] = tables(read(table))
+
+        assert (found.rows, found.doubts) == (as_rows(rows[: lines + 1]), ()), room
+
+
+@pytest.mark.parametrize("align", ["LEFT", "CENTER", "RIGHT"])
+@pytest.mark.parametrize("side", [0, 3, 6])
+def test_the_mark_goes_away_once_the_room_passes_the_limit(side: float, align: str) -> None:
+    # A palavra seguinte começa em "c"; a letra estimada é a maior entre ela e a média da palavra.
+    letter = max(
+        stringWidth("c", "Helvetica", 10), stringWidth("contratada", "Helvetica", 10) / len("contratada")
+    )
+    limit = letter + 2 * (6 - side)
+    for room, expected in ((limit - 0.5, (Doubt.SPLIT_WORD,)), (limit + 0.5, ())):
+        width = stringWidth("Administradora", "Helvetica", 10) + 2 * side + room
+        rows = [["Servico", "Quem"], ["Limpeza", "Administradora contratada"]]
+
+        [table] = tables(read(grid(rows, [90, width], borders=True, side=side, align=align)))
+
+        assert (table.rows, table.doubts) == (as_rows(rows), expected)
+
+
+@pytest.mark.parametrize("align", ["LEFT", "RIGHT"])
+@pytest.mark.parametrize("side", [8, 10, 14])
+def test_a_split_is_marked_in_a_table_with_wide_margins(side: float, align: str) -> None:
+    for word, fits in BORDERED_SPLITS:
+        available = stringWidth(word[:fits], "Helvetica", 10) + 0.1
+
+        table = bordered(word, available, side=side, align=align)
+
+        assert table.rows[1][1] != word
+        assert table.doubts == (Doubt.SPLIT_WORD,), table.rows[1][1]
+
+
+@pytest.mark.parametrize(
+    "style",
+    [
+        {"firstLineIndent": 14},
+        {"leftIndent": 10},
+        {"leftIndent": 12, "bulletIndent": 0, "bulletText": "-"},
+    ],
+    ids=["first line indent", "indented paragraph", "list"],
+)
+def test_an_indented_cell_with_room_left_is_not_marked(style: dict[str, Any]) -> None:
+    cell = ParagraphStyle(
+        "cell", fontSize=10, leading=12, **{k: v for k, v in style.items() if k != "bulletText"}
+    )
+    item = Paragraph("Administradora contratada", cell, bulletText=style.get("bulletText"))
+    indent = style.get("leftIndent", style.get("firstLineIndent", 0))
+    width = stringWidth("Administradora", "Helvetica", 10) + 12 + indent + 20
+    bordered_grid = TableStyle([("GRID", (0, 0), (-1, -1), 0.5, colors.black)])
+    content = [["Servico", "Quem"], ["Limpeza", item]]
+
+    [table] = tables(read(Table(content, colWidths=[90, width], style=bordered_grid)))
+
+    assert table.rows[1][1].endswith("Administradora contratada")
+    assert table.doubts == ()
+
+
+# Palavras de larguras quase iguais: centralizadas, parecem alinhadas dos dois lados.
+EVEN_LINES = ["próximas semanas", "veículo elétrico", "multa diária"]
+
+
+@pytest.mark.parametrize("phrase", EVEN_LINES)
+def test_centered_lines_of_the_same_width_do_not_widen_the_margin(phrase: str) -> None:
+    for room in (8, 12, 16, 20):
+        width = stringWidth(phrase.split()[0], "Helvetica", 10) + 12 + room
+        rows = [["Servico", "Dia"], ["Limpeza", phrase]]
+
+        [table] = tables(read(grid(rows, [90, width], borders=True, align="CENTER")))
+
+        assert (table.rows, table.doubts) == (as_rows(rows), ()), room

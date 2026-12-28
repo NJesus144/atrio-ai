@@ -12,13 +12,21 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
+from operator import itemgetter
 from statistics import median
 from typing import Any
 
+from pdfplumber.utils.clustering import cluster_objects
 from pdfplumber.utils.text import extract_words
 
 from atrio_worker.ingestion.document import Doubt, NotTable, RefusedTable
 
+# A mesma folga vertical com que o leitor junta as palavras de uma linha.
+LINE_TOLERANCE = 3
+# A maior margem interna de cada lado numa tabela comum (Word usa 5,4 pt; reportlab e LaTeX, 6).
+CELL_MARGIN = 6.0
+# Até onde o alinhamento do texto pode mostrar uma margem maior que essa.
+WIDEST_CELL_MARGIN = 14.0
 # Vão entre letras de uma palavra, em múltiplos do tamanho: acima disso, são colunas coladas.
 LETTER_GAP = 0.04
 # Diferença de posição, em pontos, que ainda é a mesma posição.
@@ -58,6 +66,8 @@ NUMBER = re.compile(r"(?:R\$ ?)?-?\d[\d.,]*%?")
 Interval = tuple[float, float]
 # Texto, começo, fim e largura da primeira letra.
 Word = tuple[str, float, float, float]
+# Uma célula com bordas: as bordas da esquerda e da direita e as letras de dentro.
+BorderedCell = tuple[float, float, list[dict[str, Any]]]
 
 
 @dataclass(frozen=True)
@@ -138,23 +148,24 @@ def _measure(
     each = [char["x1"] - char["x0"] for char in chars]
     usual: float = max(each) if len(each) > 2 and max(each) - min(each) < 0.01 else size * USUAL_SPACE
     found = extract_words(chars, x_tolerance=x_tolerance, return_chars=True)
-    words = [
-        (word["text"], word["x0"], word["x1"], word["chars"][0]["x1"] - word["chars"][0]["x0"])
-        for word in found
-    ]
     return Line(
         page.page_number,
         raw["top"],
         raw["bottom"],
         size,
         raw["text"],
-        tuple(sorted(words, key=lambda word: word[1])),
+        tuple(sorted(map(_word, found), key=lambda word: word[1])),
         spaces.get((fontname, letter), usual),
         style,
         raw["bottom"] > page.height / 2,
         repeated,
         any(_is_joined(word["chars"], size) for word in found),
     )
+
+
+def _word(found: dict[str, Any]) -> Word:
+    first = found["chars"][0]
+    return found["text"], found["x0"], found["x1"], first["x1"] - first["x0"]
 
 
 def _is_joined(chars: list[dict[str, Any]], size: float) -> bool:
@@ -196,6 +207,40 @@ def find_tables(lines: Sequence[Line | None]) -> tuple[list[FoundTable], list[Re
         index += 1
     read = {at for table in found for at in table.lines}
     return found, [reason for start, end, reason in refused if read.isdisjoint(range(start, end + 1))]
+
+
+def has_split_word(cells: Sequence[BorderedCell], x_tolerance: float) -> bool:
+    """Diz se alguma célula de uma tabela com bordas pode ter uma palavra cortada entre duas linhas."""
+    for x0, x1, chars in cells:
+        lines = _cell_lines(chars, x_tolerance)
+        width = x1 - x0 - 2 * _margin(lines, x0, x1)
+        if any(_may_be_one_word(above, below, width) for above, below in pairwise(lines)):
+            return True
+    return False
+
+
+def _margin(lines: Sequence[_Cell], x0: float, x1: float) -> float:
+    """A margem de cada lado: a comum, ou a maior que o alinhamento das próprias linhas mostra."""
+    if not lines:
+        return CELL_MARGIN
+    starts_together = max(line.x0 for line in lines) - min(line.x0 for line in lines) <= SAME_PLACE
+    ends_together = max(line.x1 for line in lines) - min(line.x1 for line in lines) <= SAME_PLACE
+    # Linhas da mesma largura coincidem dos dois lados até no centro: não mostram o alinhamento.
+    if starts_together == ends_together:
+        return CELL_MARGIN
+    distance = min(line.x0 for line in lines) - x0 if starts_together else x1 - max(line.x1 for line in lines)
+    # O texto só aumenta a margem: o que chega perto da borda ou passa dela não a diminui.
+    return max(CELL_MARGIN, min(distance, WIDEST_CELL_MARGIN))
+
+
+def _cell_lines(chars: list[dict[str, Any]], x_tolerance: float) -> list[_Cell]:
+    words = extract_words(chars, x_tolerance=x_tolerance, return_chars=True)
+    lines = cluster_objects(words, itemgetter("doctop"), LINE_TOLERANCE)
+    return [
+        cell
+        for line in lines
+        if (cell := _cell([_word(word) for word in sorted(line, key=itemgetter("x0"))]))
+    ]
 
 
 def may_be_split(row: Sequence[str], others: Sequence[Sequence[str]]) -> bool:
@@ -600,13 +645,8 @@ class _Fit:
         )
 
     def may_split_word(self, at: int) -> bool:
-        """Uma palavra maior que a coluna é cortada na beirada, sem hífen: não dá para saber se é uma só."""
         return any(
-            above
-            and cell
-            and (cell.text[0].islower() or above.text[-1].isupper() or _is_same_code(above.text, cell.text))
-            and above.last_word + cell.first_word > widest
-            and above.width + cell.letter > widest + 0.01
+            above and cell and _may_be_one_word(above, cell, widest)
             for above, cell, widest in zip(self.cells[at - 1], self.cells[at], self.widest, strict=True)
         )
 
@@ -649,6 +689,15 @@ class _Fit:
             if sum(text[0].islower() for text in texts) * 2 < len(texts) - 1:
                 return False
         return True
+
+
+def _may_be_one_word(above: _Cell, below: _Cell, width: float) -> bool:
+    """Uma palavra maior que a coluna é cortada na beirada, sem hífen: não dá para saber se é uma só."""
+    return (
+        (below.text[0].islower() or above.text[-1].isupper() or _is_same_code(above.text, below.text))
+        and above.last_word + below.first_word > width
+        and above.width + below.letter > width + 0.01
+    )
 
 
 def _is_same_code(above: str, below: str) -> bool:
