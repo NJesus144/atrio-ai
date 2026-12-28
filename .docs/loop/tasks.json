@@ -107,6 +107,22 @@
         "QUANDO uma cópia antiga é restaurada depois do reenvio, ENTÃO nada do documento excluído volta, e o documento novo continua no ar",
         "QUANDO o documento reenviado é excluído de novo, ENTÃO some na hora, e os 30 dias contam da nova exclusão"
       ]
+    },
+    {
+      "id": "07-flag-split-words",
+      "title": "Avisar palavra partida em tabelas com bordas",
+      "kind": "ingestion",
+      "risk": "normal",
+      "dependsOn": [
+        "06-allow-resubmission"
+      ],
+      "prompt": ".docs/prompts/07-flag-split-words.md",
+      "acceptance": [
+        "QUANDO uma palavra, data ou código maior que a coluna é quebrado em duas linhas da célula, ENTÃO a tabela com bordas recebe a marca com o motivo, no cabeçalho e nas linhas",
+        "QUANDO a célula quebra entre palavras e sobra espaço na coluna, ENTÃO a tabela não ganha marca",
+        "QUANDO os 50 PDFs são lidos, ENTÃO as 15 tabelas continuam iguais e sem dúvida",
+        "QUANDO a tabela recebe a marca, ENTÃO o texto lido não muda, o documento é liberado e o relatório mostra a tabela com o motivo"
+      ]
     }
   ]
 }
