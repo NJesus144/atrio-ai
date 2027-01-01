@@ -343,7 +343,7 @@ def answering(config: Config, send: Send) -> SimulatedModel:
     return SimulatedModel(respond)
 
 
-def test_the_errors_that_stop_everything_are_not_a_model_failure(
+def test_the_errors_of_the_service_are_not_a_model_failure(
     config: Config, capsys: pytest.CaptureFixture[str]
 ) -> None:
     stops: list[tuple[Config, Callable[[PaidRequest], ServiceReply], str]] = [
@@ -356,8 +356,9 @@ def test_the_errors_that_stop_everything_are_not_a_model_failure(
             ask(regulation(), model)
         assert len(model.requests) == 1
     model = answering(config, Service(LibraryError(500)))
-    ask(regulation(), model)
-    assert len(model.requests) == 2
+    with pytest.raises(ServiceFailed):
+        ask(regulation(), model)
+    assert len(model.requests) == 1
     assert SECRET not in capsys.readouterr().out
 
 

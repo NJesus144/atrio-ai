@@ -20,7 +20,7 @@ from atrio_worker.generation.answer import (
     check_reply,
 )
 from atrio_worker.generation.answerer import Answerer
-from atrio_worker.generation.model import ModelRequest, SimulatedModel
+from atrio_worker.generation.model import Model, ModelRequest, SimulatedModel
 from atrio_worker.generation.request import INSTRUCTIONS, select_passages, write_content
 from atrio_worker.ingestion import library as library_module
 from atrio_worker.ingestion.library import Library
@@ -76,7 +76,7 @@ def regulation() -> Library:
 
 def ask(
     library: Library,
-    model: SimulatedModel,
+    model: Model,
     rules: Rules | Callable[[], Rules] = Rules(),  # noqa: B008
     question: str = "Quando a piscina abre?",
     who: dict[str, Any] = RESIDENT,
