@@ -34,6 +34,15 @@ cd services/worker
 ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.run ../../corpus/predios ../../eval/golden
 ```
 
+Para ver quanto já foi gasto com serviços pagos e quanto falta para cada teto, sem chave e sem rede:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.spending
+```
+
+Os gastos e as respostas guardadas ficam em `~/.local/share/atrio-ai` (troque com `ATRIO_DATA_FOLDER`). As chaves ficam em `~/.config/atrio-ai/keys.env` (troque com `ATRIO_KEYS_FILE`), com uma linha `ANTHROPIC_API_KEY=` e outra `OPENAI_API_KEY=`, e só o dono pode ler o arquivo (`chmod 600`).
+
 ## Infraestrutura
 
 | Pasta | O que contém | Quem aplica |

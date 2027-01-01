@@ -23,6 +23,7 @@ from atrio_worker.logging import log_event
 from atrio_worker.retrieval.material import CurrentRules, Passage
 from atrio_worker.retrieval.rules import Rules
 from atrio_worker.retrieval.search import Found
+from atrio_worker.spending.errors import StopRun
 
 
 class Answerer:
@@ -83,6 +84,8 @@ class Answerer:
             reply = check_reply(raw, passages, request.max_reply_chars, self._building_names)
         except InvalidReply as invalid:
             reply = error = invalid.code
+        except StopRun:
+            raise
         except Exception:
             # A mensagem original pode trazer parte do pedido.
             reply = error = ReplyError.MODEL_FAILED
