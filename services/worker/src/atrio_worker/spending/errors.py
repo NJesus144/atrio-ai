@@ -3,7 +3,7 @@ class StopRun(Exception):
 
 
 class AccessRefused(StopRun):
-    """O serviço recusou a chave ou o acesso."""
+    """O serviço recusou a chave, o crédito ou o acesso."""
 
 
 class ServiceFailed(Exception):

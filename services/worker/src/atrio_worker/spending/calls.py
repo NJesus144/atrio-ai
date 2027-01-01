@@ -133,10 +133,13 @@ def _send(request: PaidRequest, send: Send) -> ServiceReply | Exception:
     try:
         return send(request)
     except Exception as error:
-        status = getattr(error, "status_code", None)
-        if isinstance(error, AccessRefused) or status in (401, 403):
-            return AccessRefused(f"O serviço recusou a chave ou o acesso ao modelo {request.model}.")
+        # `AccessRefused` traz o erro da biblioteca como causa.
+        status = getattr(error.__cause__ if isinstance(error, AccessRefused) else error, "status_code", None)
         code = f", código {status}" if isinstance(status, int) else ""
+        if isinstance(error, AccessRefused) or status in (401, 403):
+            return AccessRefused(
+                f"O serviço recusou a chave, o crédito ou o acesso ao modelo {request.model}{code}."
+            )
         return ServiceFailed(f"A chamada a {request.model} falhou: {type(error).__name__}{code}.")
 
 
