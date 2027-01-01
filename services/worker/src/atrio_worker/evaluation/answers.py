@@ -22,10 +22,10 @@ from atrio_worker.evaluation.run import (
     print_failures,
     read_arguments,
 )
-from atrio_worker.generation.haiku import Haiku, NotSaved, connect
+from atrio_worker.generation.haiku import Haiku, connect
 from atrio_worker.retrieval.rules import InvalidRule
 from atrio_worker.spending.calls import PAID_OPTION, PaidCalls, Send
-from atrio_worker.spending.errors import ServiceFailed, StopRun
+from atrio_worker.spending.errors import NotSaved, ServiceFailed, StopRun
 from atrio_worker.spending.files import outside_repository, private_folder, write_file
 from atrio_worker.spending.keys import Key, KeyName
 from atrio_worker.spending.prices import dollars
@@ -69,6 +69,15 @@ class Answers:
         }
         write_file(self._path(result.question.id), json.dumps(record, ensure_ascii=False, indent=1))
 
+    def read(self, question: str) -> dict[str, Any] | None:
+        path = self._path(question)
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            raise StopRun(f"A resposta guardada não pode ser lida: {path}") from None
+
     def discard(self, question: str) -> None:
         self._path(question).unlink(missing_ok=True)
 
@@ -89,7 +98,7 @@ def main(
     folder, golden, config = started
     try:
         calls = PaidCalls(config, paid)
-        cases = _select(load_cases(golden), given[2:])
+        cases = select_cases(load_cases(golden), given[2:])
         corpus = load_corpus(folder, config)
         if not cases or not corpus.versions:
             raise StopRun("Nenhum documento ou nenhuma pergunta encontrados.")
@@ -169,7 +178,7 @@ def _answer(
     return print_failures([result.question for result, _ in done]) or (2 if pending else 0)
 
 
-def _select(cases: Sequence[Case], ids: Sequence[str]) -> list[Case]:
+def select_cases(cases: Sequence[Case], ids: Sequence[str]) -> list[Case]:
     unknown = set(ids) - {case.item["id"] for case in cases}
     if unknown:
         raise StopRun(f"O gabarito não tem: {', '.join(sorted(unknown))}. Nenhum serviço foi chamado.")

@@ -14,7 +14,7 @@ from atrio_worker.generation.answer import InvalidReply, ReplyError
 from atrio_worker.generation.model import ModelRequest
 from atrio_worker.generation.request import retry_instructions
 from atrio_worker.spending.calls import PaidCalls, PaidReply, PaidRequest, Send, ServiceReply
-from atrio_worker.spending.errors import AccessRefused, StopRun
+from atrio_worker.spending.errors import AccessRefused, NotSaved
 from atrio_worker.spending.keys import Key
 
 MODEL = "claude-haiku-5-5"
@@ -23,14 +23,6 @@ EFFORT = "medium"
 # 400 também chega sem crédito, e o pedido tem sempre a mesma forma: repetir nas outras perguntas só gastaria.
 REFUSED_STATUS = (400, 401, 402, 403, 404)
 SPEND_LIMITS = ("enforced_spend_limit_reached", "contract_spend_limit_reached")
-
-
-class NotSaved(StopRun):
-    """Falta uma resposta que só uma chamada paga traz."""
-
-    def __init__(self, max_cost: Decimal) -> None:
-        super().__init__("A resposta não está guardada.")
-        self.max_cost = max_cost
 
 
 def connect(key: Key) -> Send:
