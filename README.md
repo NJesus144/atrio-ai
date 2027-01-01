@@ -27,6 +27,13 @@ cd services/worker
 ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.local ../../corpus/predios
 ```
 
+Para passar as perguntas do gabarito pelo caminho inteiro, com o modelo simulado, e gravar o relatório em `reports/evaluation.md`:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.run ../../corpus/predios ../../eval/golden
+```
+
 ## Infraestrutura
 
 | Pasta | O que contém | Quem aplica |
