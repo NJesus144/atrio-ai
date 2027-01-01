@@ -71,6 +71,17 @@ def load_rules(folder: Path) -> Rules:
     return Rules(tuple(changes), tuple(doubtful))
 
 
+def load_building_names(folder: Path) -> dict[str, str]:
+    """O nome por extenso de cada prédio, pelo código."""
+    buildings = [
+        _mapping(_sheet(path / "ficha.yaml").get("predio"))
+        for path in sorted(folder.iterdir())
+        if path.is_dir()
+    ]
+    names = [(_text(building.get("codigo")), _text(building.get("nome"))) for building in buildings]
+    return {code: name for code, name in names if code and name}
+
+
 def lost_marks(rules: Rules, results: Sequence[Result]) -> list[tuple[DocumentKey, str]]:
     versions = {result.record.key: result.version for result in results if result.record and result.version}
     return [(mark.key, mark.text) for mark in rules.lost(versions)]
