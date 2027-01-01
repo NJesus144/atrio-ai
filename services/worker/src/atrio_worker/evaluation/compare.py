@@ -29,7 +29,7 @@ from atrio_worker.ingestion.report import section
 from atrio_worker.local import REPORTS
 from atrio_worker.retrieval.meaning import FusionRanker, MeaningRanker
 from atrio_worker.retrieval.rules import InvalidRule
-from atrio_worker.retrieval.search import MAX_RESULTS
+from atrio_worker.retrieval.search import MAX_RESULTS, Ranker
 from atrio_worker.retrieval.vectors import VectorStore
 from atrio_worker.retrieval.words import WordRanker
 from atrio_worker.spending.errors import StopRun
@@ -52,13 +52,18 @@ type Results = Mapping[SearchKind, Sequence[Question]]
 
 
 def compare_searches(corpus: Corpus, golden: Path, config: Config) -> Results:
+    return {
+        kind: run_questions(corpus, golden, config, ranker) for kind, ranker in make_rankers(config).items()
+    }
+
+
+def make_rankers(config: Config) -> dict[SearchKind, Ranker]:
     words, meaning = WordRanker(), MeaningRanker(VectorStore(config.data_folder))
-    rankers = {
+    return {
         SearchKind.WORDS: words,
         SearchKind.MEANING: meaning,
         SearchKind.BOTH: FusionRanker(words, meaning),
     }
-    return {kind: run_questions(corpus, golden, config, ranker) for kind, ranker in rankers.items()}
 
 
 def choose(results: Results) -> SearchKind | None:

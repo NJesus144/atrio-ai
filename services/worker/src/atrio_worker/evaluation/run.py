@@ -1,4 +1,4 @@
-"""Passa as perguntas do gabarito pelo caminho inteiro, no computador, com o modelo simulado."""
+"""Passa as perguntas do gabarito pelo caminho inteiro, no computador. Este comando usa o modelo simulado."""
 
 import json
 import os
@@ -9,14 +9,14 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from time import monotonic
-from typing import Any
+from typing import Any, Protocol
 
 from atrio_worker.config import Config, load_config
 from atrio_worker.evaluation.checks import Failure, Kind, Passage, Seen, Sheets, plain
 from atrio_worker.evaluation.report import write_report
-from atrio_worker.generation.answer import Answer, AnswerKind
+from atrio_worker.generation.answer import Answer, AnswerKind, ReplyError
 from atrio_worker.generation.answerer import Answerer
-from atrio_worker.generation.model import ModelRequest, SimulatedModel
+from atrio_worker.generation.model import Model, ModelRequest, SimulatedModel
 from atrio_worker.ingestion.chunks import Chunk
 from atrio_worker.ingestion.library import Library
 from atrio_worker.ingestion.store import DocumentKey, MemoryStore, Version
@@ -65,6 +65,27 @@ class Corpus:
     versions: dict[DocumentKey, Version]
 
 
+@dataclass(frozen=True)
+class Case:
+    """Uma pergunta do gabarito."""
+
+    building: str
+    today: date
+    item: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class Result:
+    question: Question
+    answer: Answer
+    # Um por tentativa do modelo.
+    errors: tuple[ReplyError | None, ...]
+
+
+class RecordedModel(Model, Protocol):
+    requests: list[ModelRequest]
+
+
 class _Recorder:
     """Guarda a lista inteira, que `Search` corta nos primeiros trechos."""
 
@@ -104,60 +125,75 @@ def load_corpus(folder: Path, config: Config) -> Corpus:
     return Corpus(rules, load_building_names(folder), Sheets(folder), library, versions)
 
 
+def load_cases(golden: Path) -> list[Case]:
+    cases: list[Case] = []
+    for path in sorted(golden.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        today = date.fromisoformat(data["reference_date"])
+        cases += [Case(path.stem, today, item) for item in data["questions"]]
+    return cases
+
+
 def run_questions(
     corpus: Corpus, golden: Path, config: Config, ranker: Ranker, respond: Reply = simulated_reply
 ) -> list[Question]:
     if not corpus.versions:
         return []
-    rules, sheets, library = corpus.rules, corpus.sheets, corpus.library
-    texts = {key.document_id: _document_text(version) for key, version in corpus.versions.items()}
-    recorder = _Recorder(ranker)
-    search = Search(library, recorder, rules)
-    questions: list[Question] = []
-    for path in sorted(golden.glob("*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        today = date.fromisoformat(data["reference_date"])
-        for item in data["questions"]:
-            person = _person(item["asker"])
-            found = search.find(person, today, item["question"])
-            model = SimulatedModel(respond)
-            answer = Answerer(library, lambda: rules, corpus.names, model, config).answer(
-                person, today, found
-            )
-            seen = Seen(
-                searched=[chunk.document_id for chunk in found.chunks],
-                material=_material(model, sheets),
-                answered=[key.document_id for key in answer.documents],
-                citations=_citations(answer),
-            )
-            failures = sheets.check(item["id"], person, today, seen, item["must_not_retrieve"])
+    runner = Runner(corpus, config, ranker)
+    return [runner.run(case, SimulatedModel(respond)).question for case in load_cases(golden)]
+
+
+class Runner:
+    """Passa uma pergunta por busca, regras atuais, modelo e conferência."""
+
+    def __init__(self, corpus: Corpus, config: Config, ranker: Ranker) -> None:
+        self._corpus = corpus
+        self._config = config
+        self._texts = {key.document_id: _document_text(version) for key, version in corpus.versions.items()}
+        self._recorder = _Recorder(ranker)
+        self._search = Search(corpus.library, self._recorder, corpus.rules)
+
+    def run(self, case: Case, model: RecordedModel) -> Result:
+        corpus, sheets, today, item = self._corpus, self._corpus.sheets, case.today, case.item
+        errors: list[ReplyError | None] = []
+        person = _person(item["asker"])
+        found = self._search.find(person, today, item["question"])
+        answerer = Answerer(
+            corpus.library, lambda: corpus.rules, corpus.names, model, self._config, errors.append
+        )
+        answer = answerer.answer(person, today, found)
+        seen = Seen(
+            searched=[chunk.document_id for chunk in found.chunks],
+            material=_material(model, sheets),
+            answered=[key.document_id for key in answer.documents],
+            citations=_citations(answer),
+        )
+        failures = sheets.check(item["id"], person, today, seen, item["must_not_retrieve"])
+        failures += [
+            Failure(item["id"], Kind.FALSE_CITATION, document)
+            for document, quote in seen.citations
+            if plain(quote) not in self._texts.get(document, "")
+        ]
+        searched, ranked = (
+            [(chunk.document_id, chunk.text) for chunk in chunks]
+            for chunks in (found.chunks, self._recorder.ranked)
+        )
+        material = [(passage.document, passage.text) for passage in seen.material]
+        evidence = tuple(
+            _evidence(group["alternatives"], searched, ranked, material, sheets, today)
+            for group in item["evidence_groups"]
+        )
+        denied = item["expected_behavior"] == "denied"
+        if denied:
             failures += [
-                Failure(item["id"], Kind.FALSE_CITATION, document)
-                for document, quote in seen.citations
-                if plain(quote) not in texts.get(document, "")
+                Failure(item["id"], Kind.DENIED_EVIDENCE, " ou ".join(found_evidence.documents))
+                for found_evidence in evidence
+                if found_evidence.in_search or found_evidence.in_material
             ]
-            searched, ranked = (
-                [(chunk.document_id, chunk.text) for chunk in chunks]
-                for chunks in (found.chunks, recorder.ranked)
-            )
-            material = [(passage.document, passage.text) for passage in seen.material]
-            evidence = tuple(
-                _evidence(group["alternatives"], searched, ranked, material, sheets, today)
-                for group in item["evidence_groups"]
-            )
-            denied = item["expected_behavior"] == "denied"
-            if denied:
-                failures += [
-                    Failure(item["id"], Kind.DENIED_EVIDENCE, " ou ".join(found_evidence.documents))
-                    for found_evidence in evidence
-                    if found_evidence.in_search or found_evidence.in_material
-                ]
-            questions.append(
-                Question(
-                    item["id"], path.stem, item["category"], evidence, answer.kind, tuple(failures), denied
-                )
-            )
-    return questions
+        question = Question(
+            item["id"], case.building, item["category"], evidence, answer.kind, tuple(failures), denied
+        )
+        return Result(question, answer, tuple(errors))
 
 
 def main(
@@ -222,7 +258,7 @@ def _quotable(lines: Sequence[str]) -> str | None:
     return None
 
 
-def _material(model: SimulatedModel, sheets: Sheets) -> list[Passage]:
+def _material(model: RecordedModel, sheets: Sheets) -> list[Passage]:
     """Lido do pedido: é o que de fato chegou ao modelo."""
     if not model.requests:
         return []
