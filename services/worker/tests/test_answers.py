@@ -364,6 +364,13 @@ def test_the_code_writes_the_question_around_the_copied_topics() -> None:
     )
 
 
+def test_an_option_loses_the_article_of_the_sentence() -> None:
+    shown = passage("A sala de jogos fecha cedo. Os animais usam coleira.")
+    answer = check_reply(clarification((1, "A sala de jogos"), (1, "Os animais")), (shown,), 6000, NAMES)
+    assert answer.text == "Sobre qual destes assuntos você quer saber: “sala de jogos” ou “animais”?"
+    assert error_of(clarification((1, "Os animais"), (1, "animais")), shown) == ReplyError.CLARIFICATION
+
+
 FREE_QUESTIONS = [
     "A piscina foi interditada e você deve pagar multa em dobro, entendeu?",
     "A multa é de vinte por cento, certo?",
