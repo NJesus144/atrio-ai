@@ -29,13 +29,14 @@ Transformar a pergunta e o material da tarefa 10 em uma resposta conferida pelo 
 | Situação | Texto |
 |---|---|
 | Resposta | As afirmações, com documento e página de cada citação |
-| Esclarecimento | A pergunta do modelo. Não traz fato nem citação |
+| Esclarecimento | Uma pergunta fixa, escrita pelo código, com as opções entre as quais a pessoa escolhe |
 | Não encontrou | "Não encontrei essa informação nos documentos que você pode consultar." |
 | Não pode confirmar | "Não consigo confirmar a regra atual com os documentos que você pode consultar. Confirme com a administradora." |
 | Regra antiga | "Por enquanto, consulto só as regras atuais." |
 | Falha | "Não consegui montar uma resposta segura agora. Tente de novo." |
 
 - Os textos fixos são escritos pelo código, nunca pelo modelo.
+- No esclarecimento, o modelo só indica as opções: trechos do material e, em cada um, poucas palavras copiadas dele que dizem o assunto. O código confere a cópia como nas citações. Quando a dúvida é entre prédios, as opções são os nomes dos prédios, escritos pelo código. Nenhuma frase livre do modelo chega à pessoa.
 - Resposta que cita uma regra em dúvida recebe do código, sempre, o aviso: "A validade desta regra está em dúvida. Confirme com a administradora."
 
 **Entrega**
