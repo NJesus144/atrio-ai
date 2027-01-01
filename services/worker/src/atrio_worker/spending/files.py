@@ -16,6 +16,15 @@ def outside_repository(path: Path) -> Path:
     return full
 
 
+def private_folder(path: Path) -> None:
+    """Cria a pasta só para o dono: ela guarda perguntas e trechos."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.mkdir(mode=0o700, exist_ok=True)
+    except OSError as error:
+        raise _cannot_write(path, error) from None
+
+
 @contextmanager
 def locked(path: Path) -> Generator[None]:
     """Uma execução por vez. A trava some sozinha se o processo morrer."""

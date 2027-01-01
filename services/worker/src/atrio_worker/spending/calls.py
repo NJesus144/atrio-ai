@@ -10,7 +10,7 @@ from typing import Any
 
 from atrio_worker.config import Config
 from atrio_worker.spending.errors import AccessRefused, ServiceFailed, StopRun
-from atrio_worker.spending.files import locked, outside_repository, write_file
+from atrio_worker.spending.files import locked, outside_repository, private_folder, write_file
 from atrio_worker.spending.keys import Key, KeyName, read_key
 from atrio_worker.spending.ledger import Ledger, parse_cost
 from atrio_worker.spending.prices import PRICES, Budget, Price
@@ -62,6 +62,7 @@ class PaidCalls:
             return saved
         self._require_paid()
         path = self._reply_path(request)
+        private_folder(self._folder)
         with locked(path):
             # Outra execução pode ter feito o mesmo pedido durante a espera.
             return _read_reply(path) or self._pay(request, send, reserved, path)
