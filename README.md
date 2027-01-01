@@ -49,6 +49,21 @@ cd services/worker
 ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.answers ../../corpus/predios ../../eval/golden aurora-01 porto-03
 ```
 
+Para avaliar as respostas guardadas com a avaliadora (`gpt-6.2-sol`) e gravar o relatório em `reports/answers.md`. Sem `--paid`, o comando só mostra quantas notas faltam e o custo máximo; os códigos das perguntas, se informados, limitam o que é chamado:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.judging ../../corpus/predios ../../eval/golden
+```
+
+Para a revisão de uma pessoa, o primeiro comando grava em `reports/review.md` uma folha com 30 respostas, sem as notas. Depois de marcar a folha, o segundo mostra onde a pessoa e a avaliadora concordam e divergem. Nenhum dos dois chama serviço:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.review sheet ../../eval/golden
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.review check ../../eval/golden
+```
+
 Para ver quanto já foi gasto com serviços pagos e quanto falta para cada teto, sem chave e sem rede:
 
 ```bash
