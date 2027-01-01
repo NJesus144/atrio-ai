@@ -69,7 +69,7 @@ alteracoes:
     confirmada_por: responsável pelo projeto
   - id: aurora-alt-2
     tipo: revoga
-    alterado: {documento: aurora-regimento, artigo: "22, § 2º", trecho: "É proibido o transporte de animais no elevador social"}
+    alterado: {documento: aurora-regimento, artigo: "22, § 2º", trecho: "É proibido o transporte de animais no elevador social, devendo ser utilizado o elevador de serviço"}
     por: {documento: aurora-ata-2025-09-23, trecho: "Fica revogado o § 2º do art. 22 do Regimento Interno"}
     aprovada_em: 2025-09-23
     inicio: 2025-10-01

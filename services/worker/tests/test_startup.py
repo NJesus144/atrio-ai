@@ -28,6 +28,23 @@ def test_refuses_an_invalid_chunk_size_limit(value: str) -> None:
         load_config({"ATRIO_ENVIRONMENT": "local", "ATRIO_MAX_CHUNK_CHARS": value})
 
 
+def test_reads_the_limits_of_the_answer() -> None:
+    env = {
+        "ATRIO_ENVIRONMENT": "local",
+        "ATRIO_MAX_MATERIAL_CHARS": "900",
+        "ATRIO_MAX_ANSWER_CHARS": "300",
+        "ATRIO_MAX_MODEL_CALLS": "1",
+    }
+    config = load_config(env)
+    assert (config.max_material_chars, config.max_answer_chars, config.max_model_calls) == (900, 300, 1)
+
+
+@pytest.mark.parametrize("value", ["0", "3"])
+def test_refuses_more_than_two_model_calls(value: str) -> None:
+    with pytest.raises(ValueError, match="ATRIO_MAX_MODEL_CALLS"):
+        load_config({"ATRIO_ENVIRONMENT": "local", "ATRIO_MAX_MODEL_CALLS": value})
+
+
 def test_tests_cannot_reach_the_network() -> None:
     with pytest.raises(SocketBlockedError):
         socket.create_connection(("192.0.2.1", 443), timeout=1)

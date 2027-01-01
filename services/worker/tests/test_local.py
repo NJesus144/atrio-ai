@@ -16,7 +16,7 @@ from atrio_worker.ingestion import Doubt, NotTable, Refusal, RefusedTable, SkipR
 from atrio_worker.ingestion.library import Library, Reason, Result, Status
 from atrio_worker.ingestion.report import LABELS, write_report
 from atrio_worker.ingestion.store import DocumentKey, MemoryStore
-from atrio_worker.local import REPORTS, ignored_files, main, process_folder
+from atrio_worker.local import REPORTS, ignored_files, load_building_names, main, process_folder
 from atrio_worker.privacy import find_personal_data
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -276,3 +276,13 @@ def test_a_refused_new_version_says_the_previous_one_is_available(tmp_path: Path
 @pytest.mark.parametrize("codes", [Refusal, SkipReason, Doubt, NotTable, Reason])
 def test_every_code_has_a_text_in_the_report(codes: type[StrEnum]) -> None:
     assert all(code in LABELS for code in codes)
+
+
+def test_reads_the_full_name_of_each_building(tmp_path: Path) -> None:
+    for code, name in (("a", "nome: Edifício A"), ("b", "nome: ' '"), ("c", "unidades: 3")):
+        (tmp_path / code).mkdir()
+        (tmp_path / code / "ficha.yaml").write_text(
+            f"predio:\n  codigo: {code}\n  {name}\n", encoding="utf-8"
+        )
+    (tmp_path / "sem-ficha").mkdir()
+    assert load_building_names(tmp_path) == {"a": "Edifício A"}

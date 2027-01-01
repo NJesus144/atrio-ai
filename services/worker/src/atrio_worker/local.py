@@ -17,7 +17,8 @@ import yaml
 from atrio_worker.config import load_config
 from atrio_worker.ingestion.library import Library, Result, Submission
 from atrio_worker.ingestion.report import write_report
-from atrio_worker.ingestion.store import MemoryStore
+from atrio_worker.ingestion.store import DocumentKey, MemoryStore
+from atrio_worker.retrieval.rules import Change, ChangeKind, DoubtfulRule, InvalidRule, Mark, Rules
 
 # Fora do git: ver .gitignore.
 REPORTS = Path(__file__).resolve().parents[4] / "reports"
@@ -50,6 +51,42 @@ def process_folder(folder: Path, library: Library) -> list[Result]:
     return results
 
 
+def load_rules(folder: Path) -> Rules:
+    """Lança `InvalidRule` se um item confirmado está incompleto: sem ele, a regra antiga pareceria atual."""
+    changes: list[Change] = []
+    doubtful: list[DoubtfulRule] = []
+    for building in sorted(path for path in folder.iterdir() if path.is_dir()):
+        sheet = _sheet(building / "ficha.yaml")
+        code = _text(_mapping(sheet.get("predio")).get("codigo"))
+        if code is None:
+            # Sem prédio confirmado, nenhum documento dele é liberado.
+            continue
+        changes += [
+            _change(code, item) for item in _items(sheet, "alteracoes") if _text(item.get("confirmada_por"))
+        ]
+        for item in _items(sheet, "validade_em_duvida"):
+            if _text(item.get("marcada_por")):
+                origin = _mark(code, item["origem"]) if item.get("origem") else None
+                doubtful.append(DoubtfulRule(_mark(code, item), origin))
+    return Rules(tuple(changes), tuple(doubtful))
+
+
+def load_building_names(folder: Path) -> dict[str, str]:
+    """O nome por extenso de cada prédio, pelo código."""
+    buildings = [
+        _mapping(_sheet(path / "ficha.yaml").get("predio"))
+        for path in sorted(folder.iterdir())
+        if path.is_dir()
+    ]
+    names = [(_text(building.get("codigo")), _text(building.get("nome"))) for building in buildings]
+    return {code: name for code, name in names if code and name}
+
+
+def lost_marks(rules: Rules, results: Sequence[Result]) -> list[tuple[DocumentKey, str]]:
+    versions = {result.record.key: result.version for result in results if result.record and result.version}
+    return [(mark.key, mark.text) for mark in rules.lost(versions)]
+
+
 def ignored_files(folder: Path) -> list[str]:
     """O que não é PDF na pasta `pdfs`, e o PDF que está fora dela."""
     buildings = [path for path in folder.iterdir() if path.is_dir()]
@@ -67,13 +104,19 @@ def main(arguments: Sequence[str], env: Mapping[str, str] = os.environ, reports:
         print("Este comando só roda com ATRIO_ENVIRONMENT=local.", file=sys.stderr)
         return 2
     folder = Path(arguments[0])
+    try:
+        rules = load_rules(folder)
+    except InvalidRule as error:
+        print(f"A ficha tem uma mudança ou dúvida incompleta ou ambígua: {error}", file=sys.stderr)
+        return 2
     results = process_folder(folder, Library(MemoryStore(), config.max_chunk_chars))
     if not results:
         print("Nenhum documento encontrado.", file=sys.stderr)
         return 2
     reports.mkdir(parents=True, exist_ok=True)
     report = reports / "ingestion.md"
-    report.write_text(write_report(results, ignored_files(folder)), encoding="utf-8")
+    text = write_report(results, ignored_files(folder), lost_marks(rules, results))
+    report.write_text(text, encoding="utf-8")
     print(f"Relatório gravado em {report}")
     return 0
 
@@ -102,6 +145,32 @@ def _entries(building: Path) -> list[_Entry]:
         )
     cited = {entry.document_id for entry in entries}
     return entries + [_Entry(code, name, files=paths) for name, paths in files.items() if name not in cited]
+
+
+def _items(sheet: dict[str, Any], name: str) -> list[dict[str, Any]]:
+    listed: Any = sheet.get(name) or []
+    if not isinstance(listed, list) or not all(isinstance(item, dict) for item in listed):  # pyright: ignore[reportUnknownVariableType]
+        raise InvalidRule(name)
+    return listed  # pyright: ignore[reportUnknownVariableType]
+
+
+def _change(building: str, item: dict[str, Any]) -> Change:
+    name, kind, altered = _text(item.get("id")), item.get("tipo"), _mapping(item.get("alterado"))
+    start, end, replaces = item.get("inicio"), item.get("fim"), item.get("substitui_alteracao")
+    if name is None or kind not in list(ChangeKind) or type(start) is not date:
+        raise InvalidRule(name or "sem id")
+    if (end is not None and type(end) is not date) or (replaces is not None and _text(replaces) is None):
+        raise InvalidRule(name)
+    old = _mark(building, altered) if altered.get("trecho") else None
+    return Change(name, ChangeKind(kind), old, _mark(building, item.get("por")), start, end, replaces)
+
+
+def _mark(building: str, value: Any) -> Mark:
+    item = _mapping(value)
+    document, text = _text(item.get("documento")), _text(item.get("trecho"))
+    if document is None or text is None:
+        raise InvalidRule(document or "sem documento")
+    return Mark(DocumentKey(building, document), text)
 
 
 def _sheet(path: Path) -> dict[str, Any]:

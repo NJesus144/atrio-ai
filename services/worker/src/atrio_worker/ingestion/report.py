@@ -8,7 +8,7 @@ from statistics import median
 
 from atrio_worker.ingestion.document import Doubt, NotTable, Refusal, SkipReason
 from atrio_worker.ingestion.library import Reason, Result, Status
-from atrio_worker.ingestion.store import Record, Version
+from atrio_worker.ingestion.store import DocumentKey, Record, Version
 from atrio_worker.privacy import MARKERS, mask_personal_data
 
 LABELS: dict[StrEnum, str] = {
@@ -61,7 +61,10 @@ AVAILABLE = (Status.PUBLISHED, Status.UNCHANGED)
 Row = Sequence[object]
 
 
-def write_report(results: Sequence[Result], ignored: Sequence[str] = ()) -> str:
+def write_report(
+    results: Sequence[Result], ignored: Sequence[str] = (), lost: Sequence[tuple[DocumentKey, str]] = ()
+) -> str:
+    """`lost` são os textos marcados por uma pessoa que não deixam o documento na busca."""
     done = [(result, result.version) for result in results if result.status in AVAILABLE and result.version]
     masked = sum((version.masked for _, version in done), Counter[str]())
     sizes = [len(chunk.text) for _, version in done for chunk in version.chunks]
@@ -87,23 +90,23 @@ def write_report(results: Sequence[Result], ignored: Sequence[str] = ()) -> str:
         counted_rows = [*counted.items()]
     sections = [
         "# Relatório da ingestão",
-        _section("Resumo", ("Item", "Resultado"), counted_rows),
-        _section(
+        section("Resumo", ("Item", "Resultado"), counted_rows),
+        section(
             "Dados pessoais mascarados",
             ("Tipo", "Quantidade"),
             [(marker.strip("[]"), masked[marker]) for marker in dict.fromkeys(MARKERS.values())],
         ),
-        _section(
+        section(
             "Recusados",
             ("Prédio", "Documento", "Motivo", "Versão anterior"),
             _not_done(results, Status.REFUSED),
         ),
-        _section(
+        section(
             "Bloqueados",
             ("Prédio", "Documento", "Motivo", "Versão anterior"),
             _not_done(results, Status.BLOCKED),
         ),
-        _section(
+        section(
             "Repetidos",
             ("Prédio", "Documento", "Igual a"),
             [
@@ -112,8 +115,17 @@ def write_report(results: Sequence[Result], ignored: Sequence[str] = ()) -> str:
                 if r.status == Status.REPEATED and r.record
             ],
         ),
-        _section("Arquivos ignorados", ("Arquivo",), [(name,) for name in ignored]),
-        _section(
+        section(
+            "Fora da busca até uma pessoa conferir",
+            (
+                "Prédio",
+                "Documento",
+                "Texto marcado que falta, se repete, está num título ou se cruza com outro",
+            ),
+            [(key.building, key.document_id, text) for key, text in lost],
+        ),
+        section("Arquivos ignorados", ("Arquivo",), [(name,) for name in ignored]),
+        section(
             "Páginas ignoradas",
             ("Prédio", "Documento", "Página", "Motivo"),
             [
@@ -122,7 +134,7 @@ def write_report(results: Sequence[Result], ignored: Sequence[str] = ()) -> str:
                 for skipped in version.document.skipped
             ],
         ),
-        _section(
+        section(
             "Tabelas para conferir",
             ("Prédio", "Documento", "Página", "Situação", "Motivo"),
             [
@@ -144,7 +156,7 @@ def write_report(results: Sequence[Result], ignored: Sequence[str] = ()) -> str:
                 ),
             ],
         ),
-        _section(
+        section(
             "Sem título ou sem data",
             ("Prédio", "Documento", "Falta"),
             [
@@ -156,7 +168,7 @@ def write_report(results: Sequence[Result], ignored: Sequence[str] = ()) -> str:
                 )
             ],
         ),
-        _section(
+        section(
             "Liberados",
             ("Prédio", "Documento", "Título", "Tipo", "Páginas", "Tabelas", "Trechos", "Dados mascarados"),
             [_released(result, version) for result, version in done],
@@ -208,7 +220,7 @@ def _pages(pages: Sequence[int]) -> str:
     return ", ".join(str(page) for page in sorted(set(pages)))
 
 
-def _section(title: str, header: Sequence[str], rows: Sequence[Row]) -> str:
+def section(title: str, header: Sequence[str], rows: Sequence[Row]) -> str:
     if not rows:
         return f"## {title}\n\nNenhum."
     lines = [header, ["---"] * len(header), *([_cell(value) for value in row] for row in rows)]
