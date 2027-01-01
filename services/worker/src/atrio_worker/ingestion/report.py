@@ -90,23 +90,23 @@ def write_report(
         counted_rows = [*counted.items()]
     sections = [
         "# Relatório da ingestão",
-        _section("Resumo", ("Item", "Resultado"), counted_rows),
-        _section(
+        section("Resumo", ("Item", "Resultado"), counted_rows),
+        section(
             "Dados pessoais mascarados",
             ("Tipo", "Quantidade"),
             [(marker.strip("[]"), masked[marker]) for marker in dict.fromkeys(MARKERS.values())],
         ),
-        _section(
+        section(
             "Recusados",
             ("Prédio", "Documento", "Motivo", "Versão anterior"),
             _not_done(results, Status.REFUSED),
         ),
-        _section(
+        section(
             "Bloqueados",
             ("Prédio", "Documento", "Motivo", "Versão anterior"),
             _not_done(results, Status.BLOCKED),
         ),
-        _section(
+        section(
             "Repetidos",
             ("Prédio", "Documento", "Igual a"),
             [
@@ -115,7 +115,7 @@ def write_report(
                 if r.status == Status.REPEATED and r.record
             ],
         ),
-        _section(
+        section(
             "Fora da busca até uma pessoa conferir",
             (
                 "Prédio",
@@ -124,8 +124,8 @@ def write_report(
             ),
             [(key.building, key.document_id, text) for key, text in lost],
         ),
-        _section("Arquivos ignorados", ("Arquivo",), [(name,) for name in ignored]),
-        _section(
+        section("Arquivos ignorados", ("Arquivo",), [(name,) for name in ignored]),
+        section(
             "Páginas ignoradas",
             ("Prédio", "Documento", "Página", "Motivo"),
             [
@@ -134,7 +134,7 @@ def write_report(
                 for skipped in version.document.skipped
             ],
         ),
-        _section(
+        section(
             "Tabelas para conferir",
             ("Prédio", "Documento", "Página", "Situação", "Motivo"),
             [
@@ -156,7 +156,7 @@ def write_report(
                 ),
             ],
         ),
-        _section(
+        section(
             "Sem título ou sem data",
             ("Prédio", "Documento", "Falta"),
             [
@@ -168,7 +168,7 @@ def write_report(
                 )
             ],
         ),
-        _section(
+        section(
             "Liberados",
             ("Prédio", "Documento", "Título", "Tipo", "Páginas", "Tabelas", "Trechos", "Dados mascarados"),
             [_released(result, version) for result, version in done],
@@ -220,7 +220,7 @@ def _pages(pages: Sequence[int]) -> str:
     return ", ".join(str(page) for page in sorted(set(pages)))
 
 
-def _section(title: str, header: Sequence[str], rows: Sequence[Row]) -> str:
+def section(title: str, header: Sequence[str], rows: Sequence[Row]) -> str:
     if not rows:
         return f"## {title}\n\nNenhum."
     lines = [header, ["---"] * len(header), *([_cell(value) for value in row] for row in rows)]
