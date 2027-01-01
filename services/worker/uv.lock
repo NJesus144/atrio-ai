@@ -58,6 +58,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "openai" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "pytest-socket" },
@@ -77,6 +78,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "openai", specifier = "==3.77.0" },
     { name = "pyright", specifier = "==1.1.414" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pytest-socket", specifier = "==0.8.1" },
@@ -438,6 +440,23 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e6/99/d27cfc9518f49e4cbc25c683ec7cf8704a9d31311341c291c0e78ddf791b/nodeenv-1.12.0.tar.gz", hash = "sha256:4ea7f88339310afebc3253f2c7a91b94bacf97d73a36a5c108962abdfaca501e", size = 131292, upload-time = "2026-10-31T19:03:18.847Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2d/6a/8a9ac7d5e2f7cf53c459bfef90ebc17a2f8cd54b665af96799d4c534840e/nodeenv-1.12.0-py3-none-any.whl", hash = "sha256:80644d65c10cc2be12e3e4b54b3367ff288c7ad24ae75c2dcc65454fc7449d4d", size = 39442, upload-time = "2026-10-31T19:03:17.427Z" },
+]
+
+[[package]]
+name = "openai"
+version = "3.77.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "httpx2" },
+    { name = "jiter" },
+    { name = "pydantic" },
+    { name = "sniffio" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/67/5f/46570282996421bcfb641077943d1c8cb5b39abf9afe4d9a7ae792ae91af/openai-3.77.0.tar.gz", hash = "sha256:d3fe37f9ccab4603a33baa5e488223c18291def8bf9cd7ee37aa8c7524504cf5", size = 2827260, upload-time = "2026-12-30T20:53:36.841Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/46/3a/b2541b0d7d6b5575cc77c568c01541d217db25d7357a6c58cce0739bfd3e/openai-3.77.0-py3-none-any.whl", hash = "sha256:c3681a5d0a06f008d4f7e739305813d51a860b6344aa8271846315f1fab8929d", size = 2842708, upload-time = "2026-12-30T20:53:35.094Z" },
 ]
 
 [[package]]
