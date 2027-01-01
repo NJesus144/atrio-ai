@@ -11,6 +11,7 @@ from atrio_worker.ingestion import Chunk
 from atrio_worker.ingestion import library as library_module
 from atrio_worker.ingestion.library import Library, Status, Submission
 from atrio_worker.ingestion.store import DocumentKey, MemoryStore
+from atrio_worker.retrieval.rules import Rules
 from atrio_worker.retrieval.search import MAX_RESULTS, InvalidQuestion, Search
 from atrio_worker.retrieval.words import WordRanker
 
@@ -38,7 +39,7 @@ def library_with(*entries: Entry) -> Library:
 def find(
     library: Library, question: str, who: dict[str, Any] = RESIDENT, today: date = TODAY
 ) -> tuple[Chunk, ...]:
-    return Search(library, WordRanker()).find(who, today, question).chunks
+    return Search(library, WordRanker(), Rules()).find(who, today, question).chunks
 
 
 def names(chunks: Sequence[Chunk]) -> list[str]:
@@ -190,7 +191,7 @@ def test_personal_data_is_masked_before_the_search() -> None:
             return list(chunks)
 
     question = "Multa de 123.456.789-00, (11) 98888-7777 e ana@example.com"
-    found = Search(library_with(), Spy()).find(RESIDENT, TODAY, question)
+    found = Search(library_with(), Spy(), Rules()).find(RESIDENT, TODAY, question)
     assert received == [found.question] == ["Multa de [CPF], [telefone] e [e-mail]"]
 
 

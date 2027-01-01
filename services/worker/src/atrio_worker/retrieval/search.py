@@ -12,6 +12,7 @@ from atrio_worker.ingestion.chunks import Chunk
 from atrio_worker.ingestion.library import Library
 from atrio_worker.logging import log_event
 from atrio_worker.privacy import mask_personal_data
+from atrio_worker.retrieval.rules import Rules
 
 MAX_RESULTS = 5
 
@@ -34,8 +35,9 @@ class Found:
 
 
 class Search:
-    def __init__(self, library: Library, ranker: Ranker) -> None:
+    def __init__(self, library: Library, ranker: Ranker, rules: Rules) -> None:
         self._library = library
+        self._rules = rules
         self._ranker = ranker
 
     def find(self, person: dict[str, Any], today: date, question: str) -> Found:
@@ -50,7 +52,7 @@ class Search:
 
     def _readable_chunks(self, person: dict[str, Any], today: date) -> list[Chunk]:
         records = self._library.documents_for(person, today)
-        documents = [self._library.read(person, today, record.key) for record in records]
+        documents = [self._rules.open(self._library, person, today, record.key) for record in records]
         return [chunk for document in documents if document for chunk in document.version.chunks]
 
 
