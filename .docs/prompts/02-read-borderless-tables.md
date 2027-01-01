@@ -21,6 +21,15 @@ A sondagem também criou tabelas falsas em textos comuns. Evitar isso faz parte 
 - Tabela que continua na página seguinte, com o cabeçalho repetido, é uma tabela só. Cada linha guarda a sua página.
 - Nenhum nome de prédio, documento, cabeçalho ou valor do corpus aparece no código.
 
+## Correção final
+
+Decidido em 28/12/2026, depois de 3 revisões. O que falta é só um aviso:
+
+- Palavra, data ou código maior que a coluna, quebrado em duas linhas, recebe a marca de dúvida com o motivo. Vale no cabeçalho e nas linhas, com letras ou números. Não é preciso adivinhar o texto inteiro.
+- A mudança só acrescenta marcas. As células, as linhas e as colunas lidas continuam iguais às da versão anterior.
+
+**Limite aceito até a fase 1B:** tabela de duas colunas sem cabeçalho destacado fica como texto, com o aviso e o motivo, porque se confunde com uma lista de rótulo e valor.
+
 ## Testes
 
 - O resultado esperado de cada tabela está em `corpus/predios/*/fontes/*.md`, entre `::tabela` e `::fim`. Compare célula por célula. O código de produção não lê essa pasta.

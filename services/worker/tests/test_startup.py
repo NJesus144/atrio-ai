@@ -16,6 +16,18 @@ def test_refuses_to_start_without_a_known_environment(env: dict[str, str]) -> No
         load_config(env)
 
 
+def test_reads_the_chunk_size_limit() -> None:
+    env = {"ATRIO_ENVIRONMENT": "local"}
+    assert load_config(env).max_chunk_chars == 2000
+    assert load_config({**env, "ATRIO_MAX_CHUNK_CHARS": "500"}).max_chunk_chars == 500
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "muito"])
+def test_refuses_an_invalid_chunk_size_limit(value: str) -> None:
+    with pytest.raises(ValueError, match="ATRIO_MAX_CHUNK_CHARS"):
+        load_config({"ATRIO_ENVIRONMENT": "local", "ATRIO_MAX_CHUNK_CHARS": value})
+
+
 def test_tests_cannot_reach_the_network() -> None:
     with pytest.raises(SocketBlockedError):
         socket.create_connection(("192.0.2.1", 443), timeout=1)

@@ -21,3 +21,10 @@ def can_read(request: Any) -> bool:
         and (link["end"] is None or date <= link["end"])
         for link in person["links"]
     )
+
+
+def has_reader(doc_type: str) -> bool:
+    return any(
+        rule["buildings"] in ("all", "linked") and doc_type in rule["document_types"]
+        for rule in _policy["profiles"].values()
+    )

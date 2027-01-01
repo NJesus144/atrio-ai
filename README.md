@@ -20,6 +20,13 @@ scripts/checks/check_services.sh worker
 scripts/checks/check_services.sh api
 ```
 
+Para processar os documentos no computador, sem nuvem, e gravar o relatório em `reports/ingestion.md` (pasta fora do git):
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.local ../../corpus/predios
+```
+
 ## Infraestrutura
 
 | Pasta | O que contém | Quem aplica |
