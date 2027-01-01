@@ -30,6 +30,10 @@ Garantir que o material entregue à IA traga a regra que vale hoje, e nunca a an
 **Ligação perdida**
 - Cada texto marcado precisa ser encontrado no documento. Se não for, por exemplo depois de uma versão nova, o documento sai da busca até uma pessoa conferir, e isso aparece no relatório.
 
+**Ficha que não dá para aplicar com segurança**
+- É recusada com erro claro, em vez de interpretada: mudanças que competem pela mesma regra sem ligação entre si, e ligação com uma mudança que não existe ou não foi confirmada.
+- Texto marcado que está no título de uma seção ou do documento conta como ligação perdida: o documento sai da busca e aparece no relatório.
+
 **Acesso**
 - Todo trecho acrescentado passa pela mesma conferência de acesso da busca.
 
