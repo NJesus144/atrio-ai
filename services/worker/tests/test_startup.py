@@ -35,9 +35,14 @@ def test_reads_the_limits_of_the_answer() -> None:
         "ATRIO_MAX_MATERIAL_CHARS": "900",
         "ATRIO_MAX_ANSWER_CHARS": "300",
         "ATRIO_MAX_MODEL_CALLS": "1",
+        "ATRIO_MAX_OUTPUT_TOKENS": "500",
     }
     config = load_config(env)
     assert (config.max_material_chars, config.max_answer_chars, config.max_model_calls) == (900, 300, 1)
+    assert (config.max_output_tokens, load_config({"ATRIO_ENVIRONMENT": "local"}).max_output_tokens) == (
+        500,
+        8000,
+    )
 
 
 @pytest.mark.parametrize("value", ["0", "3"])

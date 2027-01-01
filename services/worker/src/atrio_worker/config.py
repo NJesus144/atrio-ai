@@ -17,6 +17,8 @@ class Config:
     max_material_chars: int = 30_000
     max_answer_chars: int = 6_000
     max_model_calls: int = 2
+    # Por chamada. O pensamento do modelo conta aqui.
+    max_output_tokens: int = 8_000
     # Em dólares, para a soma de todas as execuções. Não mudam por variável de ambiente.
     answers_ceiling: Decimal = Decimal("1.00")
     judge_ceiling: Decimal = Decimal("4.00")
@@ -38,6 +40,7 @@ def load_config(env: Mapping[str, str] = os.environ) -> Config:
         max_material_chars=_positive(env, "ATRIO_MAX_MATERIAL_CHARS", Config.max_material_chars),
         max_answer_chars=_positive(env, "ATRIO_MAX_ANSWER_CHARS", Config.max_answer_chars),
         max_model_calls=_positive(env, "ATRIO_MAX_MODEL_CALLS", Config.max_model_calls),
+        max_output_tokens=_positive(env, "ATRIO_MAX_OUTPUT_TOKENS", Config.max_output_tokens),
         data_folder=Path(env.get("ATRIO_DATA_FOLDER") or Config.data_folder),
         keys_file=Path(env.get("ATRIO_KEYS_FILE") or Config.keys_file),
     )

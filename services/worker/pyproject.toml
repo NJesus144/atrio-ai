@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = "==3.13.*"
 # O acesso de `aws login` precisa do extra crt.
 dependencies = [
+    "anthropic==2.25.0",
     "boto3[crt]==1.45.11",
     "jsonschema==4.26.0",
     "pdfplumber==0.11.11",
