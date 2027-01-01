@@ -8,7 +8,7 @@ from statistics import median
 
 from atrio_worker.ingestion.document import Doubt, NotTable, Refusal, SkipReason
 from atrio_worker.ingestion.library import Reason, Result, Status
-from atrio_worker.ingestion.store import Record, Version
+from atrio_worker.ingestion.store import DocumentKey, Record, Version
 from atrio_worker.privacy import MARKERS, mask_personal_data
 
 LABELS: dict[StrEnum, str] = {
@@ -61,7 +61,10 @@ AVAILABLE = (Status.PUBLISHED, Status.UNCHANGED)
 Row = Sequence[object]
 
 
-def write_report(results: Sequence[Result], ignored: Sequence[str] = ()) -> str:
+def write_report(
+    results: Sequence[Result], ignored: Sequence[str] = (), lost: Sequence[tuple[DocumentKey, str]] = ()
+) -> str:
+    """`lost` são os textos marcados por uma pessoa que não deixam o documento na busca."""
     done = [(result, result.version) for result in results if result.status in AVAILABLE and result.version]
     masked = sum((version.masked for _, version in done), Counter[str]())
     sizes = [len(chunk.text) for _, version in done for chunk in version.chunks]
@@ -111,6 +114,15 @@ def write_report(results: Sequence[Result], ignored: Sequence[str] = ()) -> str:
                 for r in results
                 if r.status == Status.REPEATED and r.record
             ],
+        ),
+        _section(
+            "Fora da busca até uma pessoa conferir",
+            (
+                "Prédio",
+                "Documento",
+                "Texto marcado que falta, se repete, está num título ou se cruza com outro",
+            ),
+            [(key.building, key.document_id, text) for key, text in lost],
         ),
         _section("Arquivos ignorados", ("Arquivo",), [(name,) for name in ignored]),
         _section(
