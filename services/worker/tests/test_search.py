@@ -90,11 +90,11 @@ def test_the_access_test_fails_without_the_filter(ranker: Ranker, monkeypatch: p
         check_every_profile_finds_only_its_documents(ranker)
 
 
-def test_returns_at_most_five_chunks_best_first_without_repeating() -> None:
-    texts = [f"A piscina {'fecha cedo ' * number}hoje." for number in range(7)]
+def test_returns_at_most_ten_chunks_best_first_without_repeating() -> None:
+    texts = [f"A piscina {'fecha cedo ' * number}hoje." for number in range(12)]
     library = library_with(*(("aurora", f"doc-{n}", "ata", text) for n, text in enumerate(texts)))
     chunks = find(library, "Quando a piscina fecha?")
-    assert len(chunks) == len({chunk.id for chunk in chunks}) == MAX_RESULTS
+    assert len(chunks) == len({chunk.id for chunk in chunks}) == MAX_RESULTS == 10
     assert "doc-0" not in names(chunks)
     library = library_with(
         ("aurora", "a", "ata", "A piscina é aquecida."),

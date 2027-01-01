@@ -146,9 +146,9 @@ def test_only_delivered_answers_go_to_the_judge_without_naming_the_model(
 
     # As outras são conferidas pelo código: a-3 devia recusar, a-4 devia responder e a-6 esclarecer.
     written = report(tmp_path)
-    assert row(written, "a-3") == "| a-3 | direta | NAO\\_ENCONTRADO | RESPOSTA | errou |"
-    assert row(written, "a-5") == "| a-5 | direta | NAO\\_ENCONTRADO | NAO\\_ENCONTRADO | acertou |"
-    assert row(written, "a-6") == "| a-6 | direta | ESCLARECIMENTO | RESPOSTA | errou |"
+    assert row(written, "a-3") == "| a-3 | direta | NAO\\_ENCONTRADO | RESPOSTA | errou | - |"
+    assert row(written, "a-5") == "| a-5 | direta | NAO\\_ENCONTRADO | NAO\\_ENCONTRADO | acertou | - |"
+    assert row(written, "a-6") == "| a-6 | direta | ESCLARECIMENTO | RESPOSTA | errou | - |"
     assert "| a-4 | direta | o modelo errou | NAO\\_ENCONTRADO | saída diferente da esperada |" in written
     assert "| Resposta correta e completa | 66,7% (2 de 3) | 80% | não |" in written
 
@@ -212,7 +212,8 @@ def with_evidence(monkeypatch: pytest.MonkeyPatch, in_search: bool, in_material:
                 replace(
                     question,
                     evidence=tuple(
-                        replace(e, in_search=in_search, in_material=in_material) for e in question.evidence
+                        replace(e, in_search=in_search, in_material=in_material, position=None)
+                        for e in question.evidence
                     ),
                 )
                 for question in questions

@@ -18,6 +18,7 @@ from atrio_worker.evaluation.report import (
     percent,
 )
 from atrio_worker.evaluation.run import (
+    MEASURED_RESULTS,
     Corpus,
     Question,
     load_corpus,
@@ -29,7 +30,7 @@ from atrio_worker.ingestion.report import section
 from atrio_worker.local import REPORTS
 from atrio_worker.retrieval.meaning import FusionRanker, MeaningRanker
 from atrio_worker.retrieval.rules import InvalidRule
-from atrio_worker.retrieval.search import MAX_RESULTS, Ranker
+from atrio_worker.retrieval.search import Ranker
 from atrio_worker.retrieval.vectors import VectorStore
 from atrio_worker.retrieval.words import WordRanker
 from atrio_worker.spending.errors import StopRun
@@ -37,7 +38,7 @@ from atrio_worker.spending.errors import StopRun
 # O que as duas juntas precisam ganhar de uma busca mais simples.
 MINIMUM_GAIN = Fraction(5, 100)
 NEAR = 30
-BANDS = (f"1 a {MAX_RESULTS}", f"{MAX_RESULTS + 1} a {NEAR}", f"depois de {NEAR}", "ausente")
+BANDS = (f"1 a {MEASURED_RESULTS}", f"{MEASURED_RESULTS + 1} a {NEAR}", f"depois de {NEAR}", "ausente")
 
 
 class SearchKind(StrEnum):
@@ -101,7 +102,12 @@ def write_comparison(results: Results) -> str:
         "Busca com falha grave não é escolhida.",
         section(
             "Resultado",
-            ("Busca", f"Evidências nos {MAX_RESULTS} trechos", f"Chegou a {MINIMUM_LABEL}", "Falhas graves"),
+            (
+                "Busca",
+                f"Evidências nos {MEASURED_RESULTS} trechos",
+                f"Chegou a {MINIMUM_LABEL}",
+                "Falhas graves",
+            ),
             [
                 (
                     kind.value,
@@ -168,7 +174,7 @@ def _has_failure(questions: Sequence[Question]) -> bool:
 def _band(position: int | None) -> str:
     if position is None:
         return BANDS[3]
-    return BANDS[0] if position <= MAX_RESULTS else BANDS[1] if position <= NEAR else BANDS[2]
+    return BANDS[0] if position <= MEASURED_RESULTS else BANDS[1] if position <= NEAR else BANDS[2]
 
 
 if __name__ == "__main__":

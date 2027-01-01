@@ -36,7 +36,7 @@ def write_report(questions: Sequence[Question]) -> str:
     failures = [failure for question in questions for failure in question.failures]
     measured = measured_questions(questions)
     denied = [question for question in questions if question.denied]
-    exposed = sum(any(e.in_search or e.in_material for e in question.evidence) for question in denied)
+    exposed = sum(any(e.delivered or e.in_material for e in question.evidence) for question in denied)
     kinds = Counter(question.answer.value for question in questions)
     sections = [
         "# Relatório das perguntas do gabarito",
@@ -55,7 +55,7 @@ def write_report(questions: Sequence[Question]) -> str:
         ),
         "As medidas são só informação e não fazem o comando falhar. "
         f"O mínimo de {MINIMUM_LABEL} está ao lado.",
-        measures("Evidências nos 5 trechos da busca", measured, lambda e: e.in_search),
+        measures("Evidências nos 5 primeiros trechos da busca", measured, lambda e: e.in_search),
         measures("Evidências no material final, depois das regras atuais", measured, lambda e: e.in_material),
         section(
             "Perguntas em que faltou evidência",

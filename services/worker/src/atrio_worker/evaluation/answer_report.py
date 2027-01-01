@@ -182,11 +182,18 @@ def _behavior(grades: Sequence[Grade]) -> str:
             expected_kind(grade.case.item).value,
             grade.kind.value if grade.kind else "-",
             "sem nota" if grade.correct is None else "acertou" if grade.correct else "errou",
+            grade.record["answer"]["text"]
+            if grade.record and grade.kind == AnswerKind.CLARIFICATION
+            else "-",
         )
         for grade in grades
         if not grade.wants_answer
     ]
-    return section("Comportamento, caso a caso", ("Pergunta", "Tipo", "Esperado", "Saída", "Resultado"), rows)
+    header = ("Pergunta", "Tipo", "Esperado", "Saída", "Resultado", "Esclarecimento pedido")
+    return (
+        section("Comportamento, caso a caso", header, rows)
+        + "\n\nO código confere só o tipo da saída. Se as opções fazem sentido, quem diz é a pessoa."
+    )
 
 
 def _serious(grades: Sequence[Grade]) -> str:
@@ -248,7 +255,7 @@ def _stage(grade: Grade, question: Question) -> str:
         # O que não chegou ao modelo. O texto que as regras atuais tiram de propósito não é perda.
         lost = [e for e in question.evidence if not e.in_material and not e.old_quote]
         if lost:
-            return "o material perdeu" if all(e.in_search for e in lost) else "a busca não trouxe"
+            return "o material perdeu" if all(e.delivered for e in lost) else "a busca não trouxe"
     return "o modelo errou"
 
 

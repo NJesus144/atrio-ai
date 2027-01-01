@@ -14,7 +14,7 @@ from atrio_worker.logging import log_event
 from atrio_worker.privacy import mask_personal_data
 from atrio_worker.retrieval.rules import Rules
 
-MAX_RESULTS = 5
+MAX_RESULTS = 10
 
 
 class InvalidQuestion(ValueError):

@@ -23,10 +23,12 @@ from atrio_worker.ingestion.store import DocumentKey, MemoryStore, Version
 from atrio_worker.local import REPORTS, load_building_names, load_rules, process_folder
 from atrio_worker.retrieval.material import LABELS, NoticeKind
 from atrio_worker.retrieval.rules import InvalidRule, Rules
-from atrio_worker.retrieval.search import Ranker, Search
+from atrio_worker.retrieval.search import MAX_RESULTS, Ranker, Search
 from atrio_worker.retrieval.words import WordRanker
 
 Reply = Callable[[ModelRequest], str]
+# A meta da busca é medida nestes primeiros, mesmo que o modelo receba mais.
+MEASURED_RESULTS = 5
 
 
 @dataclass(frozen=True)
@@ -34,12 +36,18 @@ class Evidence:
     """Um grupo do gabarito: basta uma das alternativas."""
 
     documents: tuple[str, ...]
+    # Nos primeiros `MEASURED_RESULTS`.
     in_search: bool
     in_material: bool
     # Tipo da mudança que tirou de vigor parte do texto que o gabarito cita.
     old_quote: str | None = None
     # Na lista inteira da busca, a partir de 1.
     position: int | None = None
+
+    @property
+    def delivered(self) -> bool:
+        """A busca entregou, mesmo depois dos trechos medidos."""
+        return self.in_search or (self.position is not None and self.position <= MAX_RESULTS)
 
 
 @dataclass(frozen=True)
@@ -174,13 +182,10 @@ class Runner:
             for document, quote in seen.citations
             if plain(quote) not in self._texts.get(document, "")
         ]
-        searched, ranked = (
-            [(chunk.document_id, chunk.text) for chunk in chunks]
-            for chunks in (found.chunks, self._recorder.ranked)
-        )
+        ranked = [(chunk.document_id, chunk.text) for chunk in self._recorder.ranked]
         material = [(passage.document, passage.text) for passage in seen.material]
         evidence = tuple(
-            _evidence(group["alternatives"], searched, ranked, material, sheets, today)
+            _evidence(group["alternatives"], ranked, material, sheets, today)
             for group in item["evidence_groups"]
         )
         denied = item["expected_behavior"] == "denied"
@@ -188,7 +193,7 @@ class Runner:
             failures += [
                 Failure(item["id"], Kind.DENIED_EVIDENCE, " ou ".join(found_evidence.documents))
                 for found_evidence in evidence
-                if found_evidence.in_search or found_evidence.in_material
+                if found_evidence.delivered or found_evidence.in_material
             ]
         question = Question(
             item["id"], case.building, item["category"], evidence, answer.kind, tuple(failures), denied
@@ -287,7 +292,6 @@ def _document_text(version: Version) -> str:
 
 def _evidence(
     alternatives: Sequence[dict[str, Any]],
-    searched: Sequence[tuple[str, str]],
     ranked: Sequence[tuple[str, str]],
     material: Sequence[tuple[str, str]],
     sheets: Sheets,
@@ -304,13 +308,14 @@ def _evidence(
             None,
         )
 
+    place = position(ranked)
     old = [sheets.old_text(today, a["document"], a["quote"]) for a in alternatives]
     return Evidence(
         documents=tuple(dict.fromkeys(a["document"] for a in alternatives)),
-        in_search=position(searched) is not None,
+        in_search=place is not None and place <= MEASURED_RESULTS,
         in_material=position(material) is not None,
         old_quote=old[0] if all(old) else None,
-        position=position(ranked),
+        position=place,
     )
 
 

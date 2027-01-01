@@ -8,6 +8,7 @@ import pytest
 from shared_reading import read_once
 from test_local import BUILDINGS, LOCAL, ROOT
 
+from atrio_worker.config import load_config
 from atrio_worker.contracts import load_contract
 from atrio_worker.evaluation import run
 from atrio_worker.evaluation.checks import Kind, may_read
@@ -18,6 +19,7 @@ from atrio_worker.generation.model import ModelRequest
 from atrio_worker.ingestion.library import Library
 from atrio_worker.local import REPORTS
 from atrio_worker.retrieval import material
+from atrio_worker.retrieval.words import WordRanker
 
 GOLDEN = ROOT / "eval" / "golden"
 
@@ -60,6 +62,23 @@ def test_the_sixty_questions_run_with_no_serious_failure(tmp_path: Path) -> None
 
 def evidence(in_search: bool, in_material: bool) -> run.Evidence:
     return run.Evidence(("ata",), in_search, in_material)
+
+
+@pytest.mark.parametrize(
+    ("position", "delivered"), [(5, True), (6, True), (10, True), (11, False), (None, False)]
+)
+def test_the_evidence_after_the_measured_ones_still_counts_as_delivered(
+    position: int | None, delivered: bool
+) -> None:
+    assert run.Evidence(("ata",), False, False, None, position).delivered is delivered
+
+
+def test_the_search_is_measured_in_the_first_five() -> None:
+    config = load_config(LOCAL)
+    questions = run.run_questions(run.load_corpus(BUILDINGS, config), GOLDEN, config, WordRanker())
+    found = [item for question in questions for item in question.evidence]
+    assert all(e.in_search == (e.position is not None and e.position <= 5) for e in found)
+    assert any(e.in_material and not e.in_search and e.position in range(6, 11) for e in found)
 
 
 def test_the_report_counts_evidence_overall_by_building_and_by_type() -> None:
