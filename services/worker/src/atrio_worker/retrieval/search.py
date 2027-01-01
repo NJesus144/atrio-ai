@@ -27,6 +27,10 @@ class Ranker(Protocol):
         ...
 
 
+def tie_order(chunk: Chunk) -> tuple[str, str, int]:
+    return (chunk.building, chunk.document_id, chunk.order)
+
+
 @dataclass(frozen=True)
 class Found:
     # Já mascarada: é a única forma da pergunta que segue adiante.
