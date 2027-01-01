@@ -42,6 +42,13 @@ ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.
 ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.compare ../../corpus/predios ../../eval/golden
 ```
 
+Para responder às perguntas com o Claude Haiku e a busca escolhida na comparação, informe os códigos das perguntas ou nenhum, para todas. Sem `--paid`, o comando só mostra quantas faltam e o custo máximo. As respostas ficam na pasta de dados, em `answers/`, e uma execução interrompida continua sem cobrar de novo:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.answers ../../corpus/predios ../../eval/golden aurora-01 porto-03
+```
+
 Para ver quanto já foi gasto com serviços pagos e quanto falta para cada teto, sem chave e sem rede:
 
 ```bash
