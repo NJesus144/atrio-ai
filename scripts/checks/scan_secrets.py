@@ -14,6 +14,7 @@ PATTERNS = {
     "AWS access key": re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"),
     "AWS account number": re.compile(r"(?<![\d.,/-])\d{12}(?![\d.,/-])|arn:aws[\w-]*:[\w-]*:[\w-]*:\d{12}:"),
     "Anthropic key": re.compile(r"sk-ant-[\w-]{20,}"),
+    "OpenAI key": re.compile(r"\bsk-(?!ant-|lf-)[\w-]{20,}"),
     "Langfuse key": re.compile(r"\b[sp]k-lf-[\w-]{20,}"),
     "GitHub token": re.compile(r"\b(gh[pousr]_\w{30,}|github_pat_\w{30,})"),
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
