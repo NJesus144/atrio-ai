@@ -50,7 +50,7 @@ fatos:
 alteracoes:
   - id: porto-alt-1
     tipo: substitui
-    alterado: {documento: porto-regimento, artigo: "1º", trecho: "de segunda-feira a sábado, das 8h às 20h"}
+    alterado: {documento: porto-regimento, artigo: "1º", trecho: "a sábado"}
     por: {documento: porto-ata-2025-11-11, trecho: "às sextas-feiras e aos sábados, as lojas podem abrir ao público das 8h às 22h"}
     aprovada_em: 2025-11-11
     inicio: 2025-12-01
@@ -74,7 +74,7 @@ alteracoes:
     confirmada_por: responsável pelo projeto
   - id: porto-alt-4
     tipo: revoga
-    alterado: {documento: porto-regimento, artigo: "6º", trecho: "É proibida a subida de entregadores aos andares"}
+    alterado: {documento: porto-regimento, artigo: "6º", trecho: "É proibida a subida de entregadores aos andares. O morador deve buscar o pedido na portaria"}
     por: {documento: porto-ata-2026-08-25, trecho: "Fica revogado o art. 6º do Regimento Interno"}
     aprovada_em: 2026-08-25
     inicio: 2026-09-01
