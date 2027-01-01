@@ -34,9 +34,10 @@ Use o Bash só para ler (`git diff`, `git log`, `git show`) e rodar testes locai
 
 ## O que reprova
 
-- **Bloqueante, sem exceção:** conteúdo mostrado a quem não pode ver; regra antiga apresentada como atual; regra em dúvida sem aviso; citação que não existe; resposta sem prova nos documentos; dado pessoal ou segredo exposto; gasto sem limite; perda de dados. Vale mesmo em situação rara, desde que o código permita chegar a ela.
+- **Bloqueante, mesmo em situação rara:** conteúdo mostrado a quem não pode ver; documento restrito revelado; citação que não existe; resposta sem prova nos documentos; dado pessoal ou segredo exposto; gasto sem limite; perda de dados.
+- **Bloqueante, se ocorre nos documentos de `corpus/`, nas perguntas de `eval/golden` ou numa situação comum de condomínio:** regra antiga apresentada como atual; regra em dúvida sem aviso. Combinação montada só para a revisão, ou ficha preenchida de um jeito que ninguém preencheria, é limite.
 - **Importante:** critério não cumprido ou sem teste; regra de negócio errada ou inventada; defeito que ocorre nos documentos de `corpus/`, nas perguntas de `eval/golden` ou no uso comum do sistema.
-- **Não reprova:** caso raro ou criado só para a revisão, fora da lista bloqueante; estilo; preferência sua; problema anterior à tarefa. Anote o caso raro em "Limites", em uma linha, e o resto em "Sugestões".
+- **Não reprova:** caso raro ou criado só para a revisão, fora das listas bloqueantes; estilo; preferência sua; problema anterior à tarefa. Anote o caso raro em "Limites", em uma linha, e o resto em "Sugestões".
 
 Na dúvida entre "importante" e "limite", diga em qual documento, pergunta ou uso comum o defeito aparece. Se não souber dizer, é limite.
 
