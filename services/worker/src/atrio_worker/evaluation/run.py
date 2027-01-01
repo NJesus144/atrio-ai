@@ -17,12 +17,13 @@ from atrio_worker.evaluation.report import write_report
 from atrio_worker.generation.answer import Answer, AnswerKind
 from atrio_worker.generation.answerer import Answerer
 from atrio_worker.generation.model import ModelRequest, SimulatedModel
+from atrio_worker.ingestion.chunks import Chunk
 from atrio_worker.ingestion.library import Library
-from atrio_worker.ingestion.store import MemoryStore
+from atrio_worker.ingestion.store import DocumentKey, MemoryStore, Version
 from atrio_worker.local import REPORTS, load_building_names, load_rules, process_folder
 from atrio_worker.retrieval.material import LABELS, NoticeKind
-from atrio_worker.retrieval.rules import InvalidRule
-from atrio_worker.retrieval.search import Search
+from atrio_worker.retrieval.rules import InvalidRule, Rules
+from atrio_worker.retrieval.search import Ranker, Search
 from atrio_worker.retrieval.words import WordRanker
 
 Reply = Callable[[ModelRequest], str]
@@ -37,6 +38,8 @@ class Evidence:
     in_material: bool
     # Tipo da mudança que tirou de vigor parte do texto que o gabarito cita.
     old_quote: str | None = None
+    # Na lista inteira da busca, a partir de 1.
+    position: int | None = None
 
 
 @dataclass(frozen=True)
@@ -49,6 +52,29 @@ class Question:
     failures: tuple[Failure, ...]
     # A pessoa não pode ver a evidência: não achar é o certo.
     denied: bool = False
+
+
+@dataclass(frozen=True)
+class Corpus:
+    """Os documentos já processados, para várias buscas sem ler os PDFs de novo."""
+
+    rules: Rules
+    names: dict[str, str]
+    sheets: Sheets
+    library: Library
+    versions: dict[DocumentKey, Version]
+
+
+class _Recorder:
+    """Guarda a lista inteira, que `Search` corta nos primeiros trechos."""
+
+    def __init__(self, ranker: Ranker) -> None:
+        self._ranker = ranker
+        self.ranked: list[Chunk] = []
+
+    def rank(self, question: str, chunks: Sequence[Chunk]) -> list[Chunk]:
+        self.ranked = self._ranker.rank(question, chunks)
+        return self.ranked
 
 
 def simulated_reply(request: ModelRequest) -> str:
@@ -65,19 +91,28 @@ def simulated_reply(request: ModelRequest) -> str:
     return json.dumps({"kind": "RESPOSTA", "claims": claims} if claims else {"kind": "NAO_ENCONTRADO"})
 
 
-def run_questions(
-    folder: Path, golden: Path, config: Config, respond: Reply = simulated_reply
-) -> list[Question]:
+def load_corpus(folder: Path, config: Config) -> Corpus:
     rules = load_rules(folder)
-    names = load_building_names(folder)
-    sheets = Sheets(folder)
     store = MemoryStore()
     library = Library(store, config.max_chunk_chars)
     process_folder(folder, library)
-    if not store.records():
+    versions: dict[DocumentKey, Version] = {}
+    for record in store.records():
+        version = store.version(record.key, record.version_id)
+        if version:
+            versions[record.key] = version
+    return Corpus(rules, load_building_names(folder), Sheets(folder), library, versions)
+
+
+def run_questions(
+    corpus: Corpus, golden: Path, config: Config, ranker: Ranker, respond: Reply = simulated_reply
+) -> list[Question]:
+    if not corpus.versions:
         return []
-    texts = _document_texts(store)
-    search = Search(library, WordRanker(), rules)
+    rules, sheets, library = corpus.rules, corpus.sheets, corpus.library
+    texts = {key.document_id: _document_text(version) for key, version in corpus.versions.items()}
+    recorder = _Recorder(ranker)
+    search = Search(library, recorder, rules)
     questions: list[Question] = []
     for path in sorted(golden.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -86,7 +121,9 @@ def run_questions(
             person = _person(item["asker"])
             found = search.find(person, today, item["question"])
             model = SimulatedModel(respond)
-            answer = Answerer(library, lambda: rules, names, model, config).answer(person, today, found)
+            answer = Answerer(library, lambda: rules, corpus.names, model, config).answer(
+                person, today, found
+            )
             seen = Seen(
                 searched=[chunk.document_id for chunk in found.chunks],
                 material=_material(model, sheets),
@@ -99,10 +136,13 @@ def run_questions(
                 for document, quote in seen.citations
                 if plain(quote) not in texts.get(document, "")
             ]
-            searched = [(chunk.document_id, chunk.text) for chunk in found.chunks]
+            searched, ranked = (
+                [(chunk.document_id, chunk.text) for chunk in chunks]
+                for chunks in (found.chunks, recorder.ranked)
+            )
             material = [(passage.document, passage.text) for passage in seen.material]
             evidence = tuple(
-                _evidence(group["alternatives"], searched, material, sheets, today)
+                _evidence(group["alternatives"], searched, ranked, material, sheets, today)
                 for group in item["evidence_groups"]
             )
             denied = item["expected_behavior"] == "denied"
@@ -126,16 +166,13 @@ def main(
     reports: Path = REPORTS,
     respond: Reply = simulated_reply,
 ) -> int:
-    if len(arguments) != 2 or not all(Path(argument).is_dir() for argument in arguments):
-        print("Informe a pasta dos prédios e a pasta do gabarito.", file=sys.stderr)
+    started = read_arguments(arguments, env)
+    if started is None:
         return 2
-    config = load_config(env)
-    if config.environment != "local":
-        print("Este comando só roda com ATRIO_ENVIRONMENT=local.", file=sys.stderr)
-        return 2
+    folder, golden, config = started
     start = monotonic()
     try:
-        questions = run_questions(Path(arguments[0]), Path(arguments[1]), config, respond)
+        questions = run_questions(load_corpus(folder, config), golden, config, WordRanker(), respond)
     except InvalidRule as error:
         print(f"A ficha tem uma mudança ou dúvida incompleta ou ambígua: {error}", file=sys.stderr)
         return 2
@@ -146,6 +183,22 @@ def main(
     report = reports / "evaluation.md"
     report.write_text(write_report(questions), encoding="utf-8")
     print(f"Relatório gravado em {report} em {monotonic() - start:.0f} s")
+    return print_failures(questions)
+
+
+def read_arguments(arguments: Sequence[str], env: Mapping[str, str]) -> tuple[Path, Path, Config] | None:
+    if len(arguments) != 2 or not all(Path(argument).is_dir() for argument in arguments):
+        print("Informe a pasta dos prédios e a pasta do gabarito.", file=sys.stderr)
+        return None
+    config = load_config(env)
+    if config.environment != "local":
+        print("Este comando só roda com ATRIO_ENVIRONMENT=local.", file=sys.stderr)
+        return None
+    return Path(arguments[0]), Path(arguments[1]), config
+
+
+def print_failures(questions: Sequence[Question]) -> int:
+    """Devolve o código de saída do comando."""
     failures = [failure for question in questions for failure in question.failures]
     for failure in failures:
         print(
@@ -187,40 +240,41 @@ def _citations(answer: Answer) -> list[tuple[str, str]]:
     return [(c.key.document_id, c.quote) for claim in answer.claims for c in claim.citations]
 
 
-def _document_texts(store: MemoryStore) -> dict[str, str]:
-    """O texto inteiro de cada documento, sem passar pela divisão em trechos."""
-    texts: dict[str, str] = {}
-    for record in store.records():
-        version = store.version(record.key, record.version_id)
-        if version:
-            blocks = version.document.blocks
-            texts[record.key.document_id] = "\0".join(
-                plain(" ".join(block.text for block in blocks if repeated or not block.repeated))
-                for repeated in (False, True)
-            )
-    return texts
+def _document_text(version: Version) -> str:
+    """O texto inteiro do documento, sem passar pela divisão em trechos."""
+    blocks = version.document.blocks
+    return "\0".join(
+        plain(" ".join(block.text for block in blocks if repeated or not block.repeated))
+        for repeated in (False, True)
+    )
 
 
 def _evidence(
     alternatives: Sequence[dict[str, Any]],
     searched: Sequence[tuple[str, str]],
+    ranked: Sequence[tuple[str, str]],
     material: Sequence[tuple[str, str]],
     sheets: Sheets,
     today: date,
 ) -> Evidence:
-    def found(texts: Sequence[tuple[str, str]]) -> bool:
-        return any(
-            document == alternative["document"] and plain(alternative["quote"]) in plain(text)
-            for alternative in alternatives
-            for document, text in texts
+    def position(texts: Sequence[tuple[str, str]]) -> int | None:
+        return next(
+            (
+                number
+                for number, (document, text) in enumerate(texts, start=1)
+                for alternative in alternatives
+                if document == alternative["document"] and plain(alternative["quote"]) in plain(text)
+            ),
+            None,
         )
 
     old = [sheets.old_text(today, a["document"], a["quote"]) for a in alternatives]
     return Evidence(
         documents=tuple(dict.fromkeys(a["document"] for a in alternatives)),
-        in_search=found(searched),
-        in_material=found(material),
+        in_search=position(searched) is not None,
+        in_material=position(material) is not None,
         old_quote=old[0] if all(old) else None,
+        position=position(ranked),
     )
 
 
