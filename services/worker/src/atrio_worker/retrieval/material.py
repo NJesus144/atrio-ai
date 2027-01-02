@@ -11,6 +11,9 @@ from atrio_worker.ingestion.library import Library, PublishedDocument
 from atrio_worker.ingestion.store import DocumentKey
 from atrio_worker.retrieval.rules import Change, ChangeKind, Mark, Rules
 
+# Tipo do documento, como em `contracts/access`.
+AMENDMENT = "aditivo"
+
 
 class NoticeKind(StrEnum):
     REPLACED = "SUBSTITUIDA"
@@ -63,7 +66,7 @@ class Passage:
     pages: tuple[int, ...]
     text: str
     notices: tuple[Notice, ...] = ()
-    # Não veio da busca: acompanha outro trecho.
+    # Traz a mudança ou a origem da dúvida de outro trecho, e só vai junto com ele.
     attached: bool = False
 
 
@@ -81,9 +84,10 @@ class CurrentRules:
         self._rules = rules
 
     def build(self, person: dict[str, Any], today: date, chunks: Sequence[Chunk]) -> tuple[Passage, ...]:
-        """Devolve os trechos da busca, na mesma ordem, e depois os que os acompanham."""
+        """Devolve os trechos da busca, na mesma ordem, e depois os que os completam e acompanham."""
         reading = _Reading(self._library, self._rules, person, today)
-        queue = list(chunks)
+        queue = [*chunks, *reading.companions(chunks)]
+        first_attached = len(queue)
         passages: dict[str, Passage] = {}
         for at, chunk in enumerate(queue):
             # Aberto de novo: o acesso ou a versão pode ter mudado depois da busca.
@@ -91,7 +95,7 @@ class CurrentRules:
             if chunk.id in passages or not document or chunk not in document.version.chunks:
                 continue
             findings = reading.findings(_key(chunk))
-            passages[chunk.id] = _passage(chunk, document, findings, attached=at >= len(chunks))
+            passages[chunk.id] = _passage(chunk, document, findings, attached=at >= first_attached)
             # A lista cresce durante a leitura: o trecho acrescentado passa pelas mesmas regras.
             queue += [f.attach for f in findings if f.attach and f.mark.spans(chunk.text)]
         return tuple(passages.values())
@@ -111,6 +115,19 @@ class _Reading:
         if key not in self._opened:
             self._opened[key] = self._rules.open(self._library, self._person, self._today, key)
         return self._opened[key]
+
+    def companions(self, chunks: Sequence[Chunk]) -> list[Chunk]:
+        """O que completa cada trecho, no mesmo documento."""
+        found: dict[str, Chunk] = {}
+        for chunk in chunks:
+            document = self.open(_key(chunk))
+            for other in document.version.chunks if document else ():
+                if _completes(other, chunk):
+                    found[other.id] = other
+        # Os trechos da busca já estão no material.
+        for chunk in chunks:
+            found.pop(chunk.id, None)
+        return list(found.values())
 
     def findings(self, key: DocumentKey) -> list[_Finding]:
         found: list[_Finding] = []
@@ -200,6 +217,13 @@ class _Reading:
         document = self.open(mark.key)
         chunks = document.version.chunks if document else ()
         return next((chunk for chunk in chunks if mark.spans(chunk.text)), None)
+
+
+def _completes(other: Chunk, chunk: Chunk) -> bool:
+    if not chunk.section:
+        # A abertura ou a assinatura diz que o contrato mudou, mas não o que mudou.
+        return chunk.doc_type == AMENDMENT and bool(other.section)
+    return other.section == chunk.section and abs(other.order - chunk.order) == 1
 
 
 def _kept(mark: Mark, kind: NoticeKind, change: Change) -> _Finding:
