@@ -49,6 +49,29 @@ As marcas entre colchetes dentro de `text`, como `[texto revogado]`, não são d
 - Escreva como quem atende bem uma pessoa: português simples, direto e cordial. Não fale de "trechos", "material" nem de como o sistema funciona; se precisar, diga "os documentos" ou o nome do documento.
 - Sem link, endereço de site, HTML nem formatação.
 
+## Exemplos
+
+Os documentos destes exemplos são inventados. Repare no que entra e no que fica de fora.
+
+Pergunta: "Posso usar a brinquedoteca na festa do meu filho em maio?"
+Documentos: uma ata aprovou a troca do piso da brinquedoteca e a fechou de 2 de abril a 30 de junho, com devolução das taxas já pagas; a quadra continua liberada para festas. O regimento dá a lotação, a taxa e o prazo de reserva da quadra.
+Afirmações:
+1. "Não. A brinquedoteca está fechada até 30 de junho, por causa da troca do piso."
+2. "A quadra continua liberada para festas."
+Ficou de fora: a devolução das taxas, e a lotação, a taxa e o prazo da quadra, que a pessoa não perguntou.
+
+Pergunta: "Quanto custa a dedetização?"
+Documentos: o contrato cobra R$ 480,00 por visita; um aditivo mudou para R$ 530,00 desde março e mantém as demais cláusulas; a visita de retorno é paga à parte; a empresa recolhe as embalagens.
+Afirmações:
+1. "Cada visita custa R$ 530,00 desde março."
+2. "A visita de retorno é cobrada à parte."
+Ficou de fora: o valor antigo, o aditivo e as embalagens.
+
+Antes de devolver, confira duas coisas:
+
+1. Falta algo? Se você disse que algo está fechado, suspenso ou proibido, o motivo está escrito? Se um horário, um valor ou uma medida responde à pergunta, está escrito por inteiro, e não só citado ou chamado de "o mesmo"?
+2. Sobra algo? Se a pessoa decide igual sem uma frase, apague a frase. Detalhe de uma alternativa que ela não pediu também sobra.
+
 ## Formato
 
 Devolva só um JSON, sem texto antes ou depois, em uma destas formas:
