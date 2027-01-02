@@ -3,6 +3,8 @@
 from collections.abc import Callable, Sequence
 from decimal import ROUND_UP, Decimal
 from fractions import Fraction
+from statistics import median
+from typing import Any
 
 from atrio_worker.evaluation.checks import Kind
 from atrio_worker.evaluation.compare import Results, SearchKind
@@ -57,6 +59,7 @@ def write_answer_report(
     sections += [
         _measures(grades, results, search),
         _groups(grades, results, search),
+        _sizes(grades),
         _behavior(grades),
         _serious(grades),
         section(
@@ -172,6 +175,29 @@ def _groups(grades: Sequence[Grade], results: Results, search: SearchKind) -> st
         "Falhas graves",
     )
     return section("Por prédio e por tipo", header, rows)
+
+
+def _sizes(grades: Sequence[Grade]) -> str:
+    """Só as respostas com afirmações: os textos fixos não são do modelo."""
+    answers = [
+        grade.record["answer"]["claims"]
+        for grade in grades
+        if grade.record and grade.record["answer"]["claims"]
+    ]
+    rows: list[Row] = []
+    if answers:
+        for label, sizes in (
+            ("Palavras por resposta", [sum(len(c["text"].split()) for c in claims) for claims in answers]),
+            ("Afirmações por resposta", [len(claims) for claims in answers]),
+            ("Citações repetidas por resposta", [_repeated(claims) for claims in answers]),
+        ):
+            rows.append((label, f"{median(sizes):g}".replace(".", ","), max(sizes)))
+    return section("Tamanho das respostas", ("Medida", "Mediana", "Maior"), rows)
+
+
+def _repeated(claims: Sequence[dict[str, Any]]) -> int:
+    quotes = [(str(c["key"]), c["quote"]) for claim in claims for c in claim["citations"]]
+    return len(quotes) - len(set(quotes))
 
 
 def _behavior(grades: Sequence[Grade]) -> str:

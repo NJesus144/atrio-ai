@@ -359,3 +359,19 @@ def test_a_serious_failure_of_the_answers_is_in_the_report(
     written = report(tmp_path)
     assert row(written, "citação falsa") == "| citação falsa | 1 | 0 |"
     assert "| a-1 | citação que não existe no documento | regimento |" in written
+
+
+def test_the_report_measures_the_size_of_the_answers(
+    folders: list[str], env: dict[str, str], run: Run, tmp_path: Path
+) -> None:
+    def twice(request: ModelRequest) -> str:
+        quote = json.loads(request.content)["passages"][0]["text"].split(". ")[-1]
+        claim = {"text": "Fecha bem cedo", "citations": [{"passage": 1, "quote": quote}]}
+        return json.dumps({"kind": "RESPOSTA", "claims": [claim, claim]})
+
+    answer(folders, env, piscina=twice)
+    assert run(FakeJudge().connect) == 0
+    written = report(tmp_path)
+    assert row(written, "Palavras por resposta").endswith("| 6 | 6 |")
+    assert row(written, "Afirmações por resposta").endswith("| 2 | 2 |")
+    assert row(written, "Citações repetidas por resposta").endswith("| 1 | 1 |")
