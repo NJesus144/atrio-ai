@@ -10,6 +10,7 @@ import snowballstemmer
 
 from atrio_worker.ingestion.chunks import Chunk
 from atrio_worker.privacy import MARKERS
+from atrio_worker.retrieval.search import tie_order
 
 # Valores usuais do BM25: peso da repetição e do tamanho do trecho.
 K1 = 1.2
@@ -61,7 +62,7 @@ class WordRanker:
             score = sum(weights[term] * count[term] * (K1 + 1) / (count[term] + damping) for term in wanted)
             if score > 0:
                 scored.append((score, chunk))
-        scored.sort(key=lambda item: (-item[0], item[1].building, item[1].document_id, item[1].order))
+        scored.sort(key=lambda item: (-item[0], tie_order(item[1])))
         return [chunk for _, chunk in scored]
 
 

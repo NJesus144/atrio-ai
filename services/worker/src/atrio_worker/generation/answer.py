@@ -102,6 +102,7 @@ def _list_of(*, minimum: int = 1, **properties: Any) -> dict[str, Any]:
 
 MAX_TOPICS = 4
 MAX_TOPIC_WORDS = 5
+_ARTICLE = re.compile(r"^(?:as?|os?|uma?) ", re.IGNORECASE)
 _TEXT = {"type": "string", "pattern": r"\w"}
 _QUOTE: dict[str, Any] = {"passage": {"type": "integer"}, "quote": _TEXT}
 _reply = Draft202012Validator(
@@ -228,6 +229,7 @@ def _between_topics(options: Sequence[dict[str, Any]], passages: Sequence[Passag
         # Só letras: um número seria um fato sem fonte, e um ponto deixaria entrar outra frase.
         if len(topic.split()) > MAX_TOPIC_WORDS or not all(c.isalpha() or c in " ,/-" for c in topic):
             raise InvalidReply(ReplyError.CLARIFICATION)
+        topic = _ARTICLE.sub("", topic)
         topics[topic.casefold()] = f"“{topic}”"
     return _question(TOPIC_QUESTION, list(topics.values()))
 

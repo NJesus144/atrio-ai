@@ -14,7 +14,7 @@ from atrio_worker.logging import log_event
 from atrio_worker.privacy import mask_personal_data
 from atrio_worker.retrieval.rules import Rules
 
-MAX_RESULTS = 5
+MAX_RESULTS = 10
 
 
 class InvalidQuestion(ValueError):
@@ -25,6 +25,10 @@ class Ranker(Protocol):
     def rank(self, question: str, chunks: Sequence[Chunk]) -> list[Chunk]:
         """Devolve só os trechos relacionados à pergunta, sem repetir, do melhor para o pior."""
         ...
+
+
+def tie_order(chunk: Chunk) -> tuple[str, str, int]:
+    return (chunk.building, chunk.document_id, chunk.order)
 
 
 @dataclass(frozen=True)

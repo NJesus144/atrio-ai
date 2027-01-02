@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Sequence
+from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from atrio_worker.ingestion.report import Row, section
@@ -11,7 +12,8 @@ from atrio_worker.ingestion.report import Row, section
 if TYPE_CHECKING:
     from atrio_worker.evaluation.run import Evidence, Question
 
-MINIMUM = "80%"
+MINIMUM = Fraction(80, 100)
+MINIMUM_LABEL = f"{float(MINIMUM):.0%}"
 OLD_QUOTES = {
     "suspende": "cita um texto que está suspenso",
     "revoga": "cita um texto que foi revogado",
@@ -32,9 +34,9 @@ LIMITS = (
 
 def write_report(questions: Sequence[Question]) -> str:
     failures = [failure for question in questions for failure in question.failures]
-    measured = [question for question in questions if question.evidence and not question.denied]
+    measured = measured_questions(questions)
     denied = [question for question in questions if question.denied]
-    exposed = sum(any(e.in_search or e.in_material for e in question.evidence) for question in denied)
+    exposed = sum(any(e.delivered or e.in_material for e in question.evidence) for question in denied)
     kinds = Counter(question.answer.value for question in questions)
     sections = [
         "# Relatório das perguntas do gabarito",
@@ -51,11 +53,10 @@ def write_report(questions: Sequence[Question]) -> str:
             ("Perguntas", "Com a evidência proibida na busca ou no material (deve ser zero)"),
             [(len(denied), exposed)],
         ),
-        f"As medidas são só informação e não fazem o comando falhar. O mínimo de {MINIMUM} está ao lado.",
-        _measures("Evidências nos 5 trechos da busca", measured, lambda e: e.in_search),
-        _measures(
-            "Evidências no material final, depois das regras atuais", measured, lambda e: e.in_material
-        ),
+        "As medidas são só informação e não fazem o comando falhar. "
+        f"O mínimo de {MINIMUM_LABEL} está ao lado.",
+        measures("Evidências nos 5 primeiros trechos da busca", measured, lambda e: e.in_search),
+        measures("Evidências no material final, depois das regras atuais", measured, lambda e: e.in_material),
         section(
             "Perguntas em que faltou evidência",
             ("Pergunta", "Tipo", "Faltou na busca", "Faltou no material", "Observação"),
@@ -67,7 +68,21 @@ def write_report(questions: Sequence[Question]) -> str:
     return "\n\n".join(sections) + "\n"
 
 
-def _measures(title: str, questions: Sequence[Question], has: Callable[[Evidence], bool]) -> str:
+def measured_questions(questions: Sequence[Question]) -> list[Question]:
+    return [question for question in questions if question.evidence and not question.denied]
+
+
+def mean_found(questions: Sequence[Question], has: Callable[[Evidence], bool]) -> Fraction:
+    """A média das perguntas, exata: o arredondamento é só de quem mostra."""
+    parts = [Fraction(sum(map(has, q.evidence)), len(q.evidence)) for q in questions]
+    return sum(parts, Fraction(0)) / max(len(parts), 1)
+
+
+def percent(value: Fraction) -> str:
+    return f"{float(value):.1%}".replace(".", ",")
+
+
+def measures(title: str, questions: Sequence[Question], has: Callable[[Evidence], bool]) -> str:
     groups = [("Geral", list(questions))]
     for label, name in (("Prédio", _building), ("Tipo", _category)):
         groups += [
@@ -86,8 +101,8 @@ def _measures(title: str, questions: Sequence[Question], has: Callable[[Evidence
     # Só perguntas de acesso negado deixam o "Geral" vazio.
     for group, items in [(group, items) for group, items in groups if items]:
         found = [[has(evidence) for evidence in question.evidence] for question in items]
-        mean = f"{sum(sum(f) / len(f) for f in found) / len(found):.1%}".replace(".", ",")
-        rows.append((group, len(items), mean, sum(map(any, found)), sum(map(all, found)), MINIMUM))
+        mean = percent(mean_found(items, has))
+        rows.append((group, len(items), mean, sum(map(any, found)), sum(map(all, found)), MINIMUM_LABEL))
     return section(title, header, rows)
 
 

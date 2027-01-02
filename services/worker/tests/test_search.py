@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
+from fake_vectors import RANKERS
 from test_library import fake_read, person
 
 from atrio_worker.contracts import load_contract
@@ -12,7 +13,7 @@ from atrio_worker.ingestion import library as library_module
 from atrio_worker.ingestion.library import Library, Status, Submission
 from atrio_worker.ingestion.store import DocumentKey, MemoryStore
 from atrio_worker.retrieval.rules import Rules
-from atrio_worker.retrieval.search import MAX_RESULTS, InvalidQuestion, Search
+from atrio_worker.retrieval.search import MAX_RESULTS, InvalidQuestion, Ranker, Search
 from atrio_worker.retrieval.words import WordRanker
 
 TODAY = date(2026, 12, 28)
@@ -20,6 +21,8 @@ POLICY = load_contract("access/policy.json")["profiles"]
 DOC_TYPES = sorted({doc_type for rule in POLICY.values() for doc_type in rule["document_types"]})
 RESIDENT = person("morador", "aurora")
 DIRECTOR = person("diretoria")
+WORDS = WordRanker()
+in_every_search = pytest.mark.parametrize("ranker", RANKERS.values(), ids=RANKERS)
 
 type Entry = tuple[str, str, str, str]
 
@@ -37,16 +40,20 @@ def library_with(*entries: Entry) -> Library:
 
 
 def find(
-    library: Library, question: str, who: dict[str, Any] = RESIDENT, today: date = TODAY
+    library: Library,
+    question: str,
+    who: dict[str, Any] = RESIDENT,
+    today: date = TODAY,
+    ranker: Ranker = WORDS,
 ) -> tuple[Chunk, ...]:
-    return Search(library, WordRanker(), Rules()).find(who, today, question).chunks
+    return Search(library, ranker, Rules()).find(who, today, question).chunks
 
 
 def names(chunks: Sequence[Chunk]) -> list[str]:
     return [chunk.document_id for chunk in chunks]
 
 
-def check_every_profile_finds_only_its_documents() -> None:
+def check_every_profile_finds_only_its_documents(ranker: Ranker) -> None:
     library = library_with(
         *(
             (building, f"{building}-{doc_type}", doc_type, f"Multa {building} {doc_type}.")
@@ -60,30 +67,34 @@ def check_every_profile_finds_only_its_documents() -> None:
         found: set[str] = set()
         for building in ("aurora", "ipes"):
             for doc_type in DOC_TYPES:
-                result = names(find(library, f"{building} {doc_type}", person(profile, "aurora")))
+                result = names(
+                    find(library, f"{building} {doc_type}", person(profile, "aurora"), ranker=ranker)
+                )
                 assert len(result) <= MAX_RESULTS
                 found.update(result)
         assert found == allowed, profile
 
 
-def test_every_profile_finds_only_its_documents() -> None:
-    check_every_profile_finds_only_its_documents()
+@in_every_search
+def test_every_profile_finds_only_its_documents(ranker: Ranker) -> None:
+    check_every_profile_finds_only_its_documents(ranker)
 
 
-def test_the_access_test_fails_without_the_filter(monkeypatch: pytest.MonkeyPatch) -> None:
+@in_every_search
+def test_the_access_test_fails_without_the_filter(ranker: Ranker, monkeypatch: pytest.MonkeyPatch) -> None:
     def allow(_: object) -> bool:
         return True
 
     monkeypatch.setattr(library_module, "can_read", allow)
     with pytest.raises(AssertionError):
-        check_every_profile_finds_only_its_documents()
+        check_every_profile_finds_only_its_documents(ranker)
 
 
-def test_returns_at_most_five_chunks_best_first_without_repeating() -> None:
-    texts = [f"A piscina {'fecha cedo ' * number}hoje." for number in range(7)]
+def test_returns_at_most_ten_chunks_best_first_without_repeating() -> None:
+    texts = [f"A piscina {'fecha cedo ' * number}hoje." for number in range(12)]
     library = library_with(*(("aurora", f"doc-{n}", "ata", text) for n, text in enumerate(texts)))
     chunks = find(library, "Quando a piscina fecha?")
-    assert len(chunks) == len({chunk.id for chunk in chunks}) == MAX_RESULTS
+    assert len(chunks) == len({chunk.id for chunk in chunks}) == MAX_RESULTS == 10
     assert "doc-0" not in names(chunks)
     library = library_with(
         ("aurora", "a", "ata", "A piscina é aquecida."),
@@ -137,7 +148,8 @@ def test_a_forbidden_building_looks_like_one_that_does_not_exist() -> None:
     assert find(library, "Ipês") == find(library, "Fantasma") == ()
 
 
-def test_a_forbidden_document_does_not_change_the_result() -> None:
+@in_every_search
+def test_a_forbidden_document_does_not_change_the_result(ranker: Ranker) -> None:
     allowed: list[Entry] = [
         ("aurora", "barulho", "ata", "O barulho termina cedo."),
         ("aurora", "multa", "ata", "A multa aumenta todo ano."),
@@ -148,12 +160,12 @@ def test_a_forbidden_document_does_not_change_the_result() -> None:
         for number in range(6)
     ]
     question = "Qual é a multa por barulho?"
-    expected = find(library_with(*allowed), question)
+    expected = find(library_with(*allowed), question, ranker=ranker)
     library = library_with(*allowed, *forbidden)
-    assert names(expected)[0] == "barulho"
-    assert find(library, question) == expected
+    assert names(find(library, question))[0] == "barulho"
+    assert find(library, question, ranker=ranker) == expected
     # A diretoria lê tudo: para ela, as mesmas palavras mudam o resultado.
-    assert find(library, question, DIRECTOR) != expected
+    assert find(library, question, DIRECTOR, ranker=ranker) != expected
 
 
 @pytest.mark.parametrize(

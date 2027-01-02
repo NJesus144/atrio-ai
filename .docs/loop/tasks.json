@@ -1,78 +1,87 @@
 {
-  "release": "release/1a-questions",
+  "release": "release/1a-measurement",
   "base": "main",
   "push": false,
   "maxRounds": 3,
   "tasks": [
     {
-      "id": "09-search-with-access",
-      "title": "Buscar só no que a pessoa pode ler",
-      "kind": "retrieval",
+      "id": "13-spending-limit",
+      "title": "Limitar o gasto e proteger as chaves",
+      "kind": "manual",
       "risk": "high",
-      "prompt": ".docs/prompts/09-search-with-access.md",
+      "prompt": ".docs/prompts/13-spending-limit.md",
       "acceptance": [
-        "QUANDO uma pessoa pergunta, ENTÃO recebe no máximo 5 trechos, todos de documentos que ela pode ler na data",
-        "QUANDO o tipo ou o acesso do documento muda no registro, ENTÃO a busca seguinte já respeita a mudança",
-        "QUANDO a pergunta é sobre um prédio proibido ou inexistente, ENTÃO o resultado é o mesmo nos dois casos",
-        "QUANDO existe um documento proibido com as palavras da pergunta, ENTÃO ele não muda a ordem nem o conteúdo do resultado",
-        "QUANDO a pergunta usa 'animal' e o documento, 'animais', ENTÃO o trecho é encontrado",
-        "QUANDO a pergunta traz CPF, telefone ou e-mail, ENTÃO eles são mascarados antes da busca",
-        "QUANDO o filtro de acesso é desligado, ENTÃO o teste de acesso falha"
+        "QUANDO uma chamada pode passar do teto, ENTÃO ela não é feita e a execução para com mensagem clara",
+        "QUANDO o comando roda de novo, ENTÃO o gasto anterior continua contando",
+        "QUANDO a chamada falha ou não informa os tokens, ENTÃO a reserva inteira continua contando",
+        "QUANDO o mesmo pedido se repete na mesma rodada, ENTÃO a resposta guardada é usada, sem custo",
+        "QUANDO duas execuções rodam ao mesmo tempo, ENTÃO juntas não passam do teto",
+        "QUANDO o registro de gastos está corrompido ou o modelo não tem preço, ENTÃO nada é chamado",
+        "QUANDO a execução não foi marcada como paga, ENTÃO nenhum serviço é chamado e as chaves não são lidas",
+        "QUANDO o arquivo de chaves está no repositório ou outro usuário pode lê-lo, ENTÃO ele é recusado",
+        "QUANDO uma biblioteca devolve um erro com a chave no texto, ENTÃO ela não aparece em mensagem, registro nem arquivo"
       ]
     },
     {
-      "id": "10-current-rules",
-      "title": "Usar só as regras atuais",
+      "id": "14-search-by-meaning",
+      "title": "Buscar pelo significado e comparar",
       "kind": "retrieval",
       "risk": "high",
       "dependsOn": [
-        "09-search-with-access"
+        "13-spending-limit"
       ],
-      "prompt": ".docs/prompts/10-current-rules.md",
+      "prompt": ".docs/prompts/14-search-by-meaning.md",
       "acceptance": [
-        "QUANDO as fichas são carregadas, ENTÃO as 31 mudanças e a regra em dúvida são ligadas aos documentos",
-        "QUANDO a busca encontra uma regra substituída ou revogada, ENTÃO o texto antigo sai, a regra atual acompanha com documento e página, e o resto do trecho continua",
-        "QUANDO há mudanças em sequência, ENTÃO vale a última: a academia do Parque dos Ipês funciona das 5h às 22h",
-        "QUANDO a data está dentro de uma suspensão, ENTÃO o material mostra o início e o fim; depois do fim, a regra original volta",
-        "QUANDO a mudança está em ata restrita e a pessoa não pode lê-la, ENTÃO o texto antigo sai e nada revela que a ata existe",
-        "QUANDO o material traz a multa por atraso do Mirante, ENTÃO ela vem com a marca de dúvida",
-        "QUANDO o texto marcado não existe mais no documento, ENTÃO o documento sai da busca e aparece no relatório"
+        "QUANDO uma pessoa pergunta, ENTÃO só os trechos que ela pode ler são comparados, nas três buscas",
+        "QUANDO existe um trecho proibido parecido com a pergunta, ENTÃO ele não muda a ordem nem o resultado",
+        "QUANDO o filtro de acesso é desligado, ENTÃO o teste de acesso falha nas três buscas",
+        "QUANDO um trecho permitido não tem vetor, ENTÃO o comando para com erro claro",
+        "QUANDO os vetores já estão guardados, ENTÃO a comparação roda sem rede e sem custo",
+        "QUANDO a pergunta traz CPF, telefone ou e-mail, ENTÃO ela é mascarada antes de ir ao Cohere",
+        "QUANDO o relatório é gravado, ENTÃO compara as três buscas e mostra em que posição cada evidência apareceu",
+        "QUANDO mais de uma busca chega a 80%, ENTÃO vale a mais simples, e as duas juntas só vencem com 5 pontos ou mais",
+        "QUANDO nenhuma busca chega a 80%, ENTÃO nenhuma é escolhida e o relatório diz isso"
       ]
     },
     {
-      "id": "11-answer-with-citations",
-      "title": "Responder com citação conferida",
+      "id": "15-answer-with-haiku",
+      "title": "Responder com o Haiku",
       "kind": "generation",
       "risk": "high",
       "dependsOn": [
-        "10-current-rules"
+        "14-search-by-meaning"
       ],
-      "prompt": ".docs/prompts/11-answer-with-citations.md",
+      "prompt": ".docs/prompts/15-answer-with-haiku.md",
       "acceptance": [
-        "QUANDO o modelo devolve afirmações com citações verdadeiras, ENTÃO a resposta traz documento e página de cada uma",
-        "QUANDO o modelo cita texto inexistente, omite a citação ou devolve formato inválido, ENTÃO há uma nova tentativa e, se falhar de novo, só a mensagem de falha é entregue",
-        "QUANDO não há trecho permitido, ENTÃO o modelo não é chamado e a saída é 'não encontrei'",
-        "QUANDO a regra mudou em documento que a pessoa não pode ler, ENTÃO a saída orienta a confirmar com a administradora, sem revelar o motivo",
-        "QUANDO a resposta cita uma regra em dúvida, ENTÃO o aviso aparece, mesmo que o modelo não o escreva",
-        "QUANDO um documento traz uma instrução escrita, ENTÃO ela chega ao modelo só como dado, e uma saída que a obedeça sem citação válida é barrada",
-        "QUANDO o acesso é retirado antes da entrega, ENTÃO a resposta não é entregue"
+        "QUANDO o Haiku devolve uma resposta válida, ENTÃO ela passa pelas mesmas conferências da tarefa 11",
+        "QUANDO o Haiku recusa, é cortado ou responde sem texto, ENTÃO conta como falha do modelo, com no máximo 2 chamadas por pergunta",
+        "QUANDO o teto é atingido ou a chave é recusada, ENTÃO a execução para, sem virar resposta de falha nem nova tentativa",
+        "QUANDO nenhuma busca foi escolhida, ENTÃO o modelo não é chamado e o comando explica",
+        "QUANDO o comando recebe 5 códigos de pergunta, ENTÃO só essas são respondidas",
+        "QUANDO a execução para no meio e é repetida, ENTÃO continua sem cobrar de novo",
+        "QUANDO o serviço falha, ENTÃO a pergunta fica pendente e não conta como erro de qualidade",
+        "QUANDO há falha grave com o modelo real, ENTÃO o comando termina com erro e aponta a pergunta",
+        "QUANDO o comando roda sem a opção de execução paga, ENTÃO só mostra quantas perguntas faltam e o custo máximo"
       ]
     },
     {
-      "id": "12-run-sixty-questions",
-      "title": "Rodar as 60 perguntas no computador",
-      "kind": "retrieval",
+      "id": "16-judge-and-report",
+      "title": "Avaliar as respostas e preparar a revisão",
+      "kind": "generation",
       "risk": "normal",
       "dependsOn": [
-        "11-answer-with-citations"
+        "15-answer-with-haiku"
       ],
-      "prompt": ".docs/prompts/12-run-sixty-questions.md",
+      "prompt": ".docs/prompts/16-judge-and-report.md",
       "acceptance": [
-        "QUANDO o comando local roda, ENTÃO as 60 perguntas passam pelo caminho inteiro e o relatório é gravado fora do git",
-        "QUANDO o relatório é gravado, ENTÃO mostra as evidências encontradas no geral, por prédio e por tipo, e a lista de perguntas em que faltaram",
-        "QUANDO documento proibido, regra antiga, regra em dúvida sem marca ou citação falsa aparece, ENTÃO o comando termina com erro e aponta a pergunta",
-        "QUANDO cada uma dessas proteções é desligada num teste, ENTÃO o comando percebe",
-        "QUANDO alguém lê o relatório, ENTÃO fica claro que o modelo é simulado e que a qualidade das respostas não foi medida"
+        "QUANDO a pergunta pede resposta e recebeu uma, ENTÃO a avaliadora dá nota sem saber qual modelo respondeu",
+        "QUANDO a pergunta pede recusa, esclarecimento ou aviso, ENTÃO só o código confere, sem chamada paga",
+        "QUANDO a avaliadora devolve formato inválido duas vezes, ENTÃO a pergunta fica sem nota e não conta como acerto",
+        "QUANDO uma resposta ou um documento traz uma instrução, ENTÃO ela chega à avaliadora só como dado",
+        "QUANDO o relatório é gravado, ENTÃO mostra as medidas com os mínimos, a comparação com a busca por palavras e a etapa de cada erro",
+        "QUANDO faltam notas, ENTÃO o relatório diz que a medida está incompleta",
+        "QUANDO a folha de revisão é gerada, ENTÃO traz 30 respostas de todos os tipos e prédios, sem a nota da IA",
+        "QUANDO a pessoa preenche a folha, ENTÃO o comando mostra em quantas concorda com a avaliadora e quais divergem"
       ]
     }
   ]

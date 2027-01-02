@@ -34,6 +34,45 @@ cd services/worker
 ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.run ../../corpus/predios ../../eval/golden
 ```
 
+Para comparar as buscas por palavras, por significado e as duas juntas, prepare antes os vetores dos trechos e das perguntas. O primeiro comando só mostra quantos faltam e o custo máximo; com `--paid`, chama o Cohere no Bedrock com o acesso de `aws login`. O segundo usa só os vetores guardados, sem rede e sem custo, e grava o relatório em `reports/search-comparison.md`:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.vectors ../../corpus/predios ../../eval/golden
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.compare ../../corpus/predios ../../eval/golden
+```
+
+Para responder às perguntas com o Claude Haiku e a busca escolhida na comparação, informe os códigos das perguntas ou nenhum, para todas. Sem `--paid`, o comando só mostra quantas faltam e o custo máximo. As respostas ficam na pasta de dados, em `answers/`, e uma execução interrompida continua sem cobrar de novo:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.answers ../../corpus/predios ../../eval/golden aurora-01 porto-03
+```
+
+Para avaliar as respostas guardadas com a avaliadora (`gpt-6.2-sol`) e gravar o relatório em `reports/answers.md`. Sem `--paid`, o comando só mostra quantas notas faltam e o custo máximo; os códigos das perguntas, se informados, limitam o que é chamado:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.judging ../../corpus/predios ../../eval/golden
+```
+
+Para a revisão de uma pessoa, o primeiro comando grava em `reports/review.md` uma folha com 30 respostas, sem as notas. Depois de marcar a folha, o segundo mostra onde a pessoa e a avaliadora concordam e divergem. Nenhum dos dois chama serviço:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.review sheet ../../eval/golden
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.evaluation.review check ../../eval/golden
+```
+
+Para ver quanto já foi gasto com serviços pagos e quanto falta para cada teto, sem chave e sem rede:
+
+```bash
+cd services/worker
+ATRIO_ENVIRONMENT=local PYTHONPATH=src uv run python -m atrio_worker.spending
+```
+
+Os gastos, as respostas e os vetores guardados ficam em `~/.local/share/atrio-ai` (troque com `ATRIO_DATA_FOLDER`). As chaves ficam em `~/.config/atrio-ai/keys.env` (troque com `ATRIO_KEYS_FILE`), com uma linha `ANTHROPIC_API_KEY=` e outra `OPENAI_API_KEY=`, e só o dono pode ler o arquivo (`chmod 600`).
+
 ## Infraestrutura
 
 | Pasta | O que contém | Quem aplica |

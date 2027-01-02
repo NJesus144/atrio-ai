@@ -68,6 +68,11 @@ def material(
     return CurrentRules(library, rules).build(who, today, chunks)
 
 
+def without_neighbors(passages: tuple[Passage, ...]) -> tuple[Passage, ...]:
+    """O primeiro trecho e os que trazem a mudança ou a dúvida."""
+    return (passages[0], *(passage for passage in passages if passage.attached))
+
+
 def regulation(library: Library, *changes: Change, **options: Any) -> tuple[Passage, ...]:
     return material(library, Rules(changes), mark("aurora-regimento", "A piscina"), **options)
 
@@ -125,13 +130,13 @@ def test_the_last_change_of_a_sequence_is_the_current_one(corpus: Corpus) -> Non
     library, rules, _ = corpus
     first, second = by_id(rules, "ipes-alt-1"), by_id(rules, "ipes-alt-2")
     who = person("morador", "ipes")
-    passages = material(library, rules, altered(first), who=who)
+    passages = without_neighbors(material(library, rules, altered(first), who=who))
     assert [p.key.document_id for p in passages] == ["ipes-regimento", "ipes-ata-2026-08-18"]
     assert "das 5h às 22h" in passages[1].text
     both = material(library, rules, altered(first), altered(second), who=who)
     assert "das 6h às 22h" not in everything(both) and "das 5h às 23h" not in everything(both)
     # Antes da segunda mudança, vale a primeira, com a data em que ela muda.
-    before = material(library, rules, altered(first), who=who, today=date(2026, 8, 31))
+    before = without_neighbors(material(library, rules, altered(first), who=who, today=date(2026, 8, 31)))
     assert before[1].key.document_id == "ipes-ata-2025-05-13"
     assert "das 5h às 23h" in before[1].text
     assert Notice(NoticeKind.WILL_CHANGE, "das 5h às 23h", date(2026, 9, 1)) in before[1].notices
@@ -141,12 +146,13 @@ def test_a_suspension_of_the_corpus_shows_its_dates_and_ends(corpus: Corpus) -> 
     library, rules, _ = corpus
     item = by_id(rules, "mirante-alt-3")
     who = person("morador", "mirante")
-    inside = material(library, rules, altered(item), who=who, today=date(2027, 2, 28))
+    inside = without_neighbors(material(library, rules, altered(item), who=who, today=date(2027, 2, 28)))
+    assert len(inside) == 2
     assert "[regra suspensa de 01/08/2026 a 28/02/2027]" in inside[0].text
     assert item.by.spans(inside[1].text)
     for passage in inside:
         assert ("SUSPENSA", item.start, item.end) in [(n.kind, n.start, n.end) for n in passage.notices]
-    [after] = material(library, rules, altered(item), who=who, today=date(2027, 3, 1))
+    [after] = without_neighbors(material(library, rules, altered(item), who=who, today=date(2027, 3, 1)))
     assert altered(item).spans(after.text) and not after.notices
 
 
@@ -165,7 +171,7 @@ def test_the_late_payment_fine_always_has_the_doubt(corpus: Corpus) -> None:
     library, rules, _ = corpus
     [rule] = rules.doubtful
     for profile in ("morador", "diretoria"):
-        found, origin = material(library, rules, rule.mark, who=person(profile, "mirante"))
+        found, origin = without_neighbors(material(library, rules, rule.mark, who=person(profile, "mirante")))
         assert rule.mark.spans(found.text)
         assert Notice(NoticeKind.DOUBTFUL, "multa de 20% sobre o débito", source=origin.id) in found.notices
         assert origin.key.document_id == "mirante-ata-2026-03-24"
@@ -797,3 +803,66 @@ def test_an_incomplete_confirmed_change_stops_the_command(
 def test_a_sequence_out_of_order_is_refused() -> None:
     with pytest.raises(InvalidRule):
         Rules((change(), change(id="dois", replaces="um")))
+
+
+def opening_of(library: Library, name: str) -> Mark:
+    document = library.read(DIRECTOR, TODAY, DocumentKey(name.split("-")[0], name))
+    assert document
+    return mark(name, document.version.chunks[0].text)
+
+
+@pytest.mark.parametrize(
+    ("name", "kept"),
+    [
+        ("aurora-aditivo-elevadores-1", "Permanecem inalteradas as demais cláusulas"),
+        ("mirante-aditivo-portaria-remota-1", "as demais cláusulas permanecem como estão"),
+        ("porto-aditivo-antena-1", "O que não foi alterado por este documento continua valendo"),
+    ],
+)
+def test_the_opening_of_an_amendment_brings_its_clauses(corpus: Corpus, name: str, kept: str) -> None:
+    library, rules, _ = corpus
+    opening = opening_of(library, name)
+    passages = material(library, rules, opening, who=DIRECTOR)
+    assert opening.spans(passages[0].text) and {p.key for p in passages} == {opening.key}
+    document = library.read(DIRECTOR, TODAY, opening.key)
+    assert document
+    clauses = [chunk.id for chunk in document.version.chunks if chunk.section]
+    assert [p.id for p in passages[1:]] == clauses
+    assert kept in everything(passages)
+    # Quem não lê o aditivo não recebe as cláusulas.
+    assert material(library, rules, opening, who=person("morador", name.split("-")[0])) == ()
+
+
+def test_the_opening_of_another_document_comes_alone(corpus: Corpus) -> None:
+    library, rules, _ = corpus
+    opening = opening_of(library, "aurora-contrato-elevadores")
+    assert len(material(library, rules, opening, who=DIRECTOR)) == 1
+
+
+def test_an_item_brings_its_neighbors_of_the_same_section(corpus: Corpus) -> None:
+    library, rules, _ = corpus
+    covered = mark("aurora-apolice-2026", "Estão cobertos os danos causados às partes comuns")
+    passages = material(library, rules, covered, who=DIRECTOR)
+    assert len(passages) == 2 and passages[0].section == passages[1].section
+    assert "o conserto da própria tubulação" in passages[1].text
+    both = material(library, rules, covered, mark("aurora-apolice-2026", "Não estão cobertos"), who=DIRECTOR)
+    assert [p.id for p in both[:2]] == [p.id for p in passages]
+    assert len(both) == len({p.id for p in both})
+
+
+def test_a_neighbor_with_an_old_rule_follows_the_current_rules(corpus: Corpus) -> None:
+    library, rules, _ = corpus
+    checked = 0
+    for item in rules.changes:
+        if item.altered is None:
+            continue
+        [old] = chunks_with(library, item.altered)
+        document = library.read(DIRECTOR, TODAY, item.altered.key)
+        assert document
+        for chunk in document.version.chunks:
+            if chunk.section and chunk.section == old.section and abs(chunk.order - old.order) == 1:
+                passages = CurrentRules(library, rules).build(DIRECTOR, TODAY, [chunk])
+                [neighbor] = [p for p in passages if p.id == old.id]
+                assert item.altered.text not in neighbor.text and neighbor.notices, item.id
+                checked += 1
+    assert checked
